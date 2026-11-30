@@ -153,7 +153,7 @@
         verso.appendChild(gab);
         verso.appendChild(el("h3", "", certo ? "💡 Comentário" : "❗ Por que a resposta é " + LETRAS[q.resp]));
         verso.appendChild(el("p", "explicacao", q.exp));
-        const icone = q.d === "Língua Portuguesa" ? "📘 Regra –" : q.d === "Atualidades 2026" ? "📰" : "📜";
+        const icone = q.d === "Língua Portuguesa" ? "📘 Regra –" : q.d === "Atualidades 2026" ? "📰" : q.d === "Informática" ? "🖥️" : "📜";
         verso.appendChild(el("h3", "", `${icone} ${q.ref}`));
         verso.appendChild(el("blockquote", "texto-lei", q.lei));
         const prox = el("button", "botao grande", sessao.i + 1 < sessao.fila.length ? "Próxima →" : "Ver resultado");

@@ -6,9 +6,11 @@
     const abas = {
         flashcards: document.getElementById("abaFlashcards"),
         questoes: document.getElementById("abaQuestoes"),
-        citacoes: document.getElementById("abaCitacoes")
+        citacoes: document.getElementById("abaCitacoes"),
+        redacoes: document.getElementById("abaRedacoes")
     };
     const telaCit = document.getElementById("telaCitacoes");
+    const telaRed = document.getElementById("telaRedacoes");
     const telaQst = document.getElementById("telaQuestoes");
     const telasFlash = ["telaInicio", "telaEstudo", "telaFim"].map(id => document.getElementById(id));
     const chips = document.getElementById("temasCitacoes");
@@ -24,6 +26,7 @@
         if (qual === "flashcards") telaFlashVisivel.hidden = false;
         if (telaCit) telaCit.hidden = qual !== "citacoes";
         if (telaQst) telaQst.hidden = qual !== "questoes";
+        if (telaRed) telaRed.hidden = qual !== "redacoes";
         Object.entries(abas).forEach(([nome, b]) => {
             if (!b) return;
             b.classList.toggle("ativa", nome === qual);
