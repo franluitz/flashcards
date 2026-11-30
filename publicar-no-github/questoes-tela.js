@@ -7,7 +7,9 @@
     if (!tela || typeof QUESTOES === "undefined") return;
 
     const CHAVE = "studyplan-questoes";
-    const TAM = 10;
+    let TAM = 10; // 0 = sem limite
+    try { const t = localStorage.getItem("studyplan-tamanho-questoes"); if (t !== null) TAM = Number(t); } catch (e) {}
+    const cortar = lista => TAM > 0 ? lista.slice(0, TAM) : lista;
     const LETRAS = ["A", "B", "C", "D", "E"];
     const ICONE = d => (typeof ICONES !== "undefined" && ICONES[d]) || "📝";
     let prog = {};
@@ -55,31 +57,48 @@
         });
         tela.appendChild(chips);
 
-        tela.appendChild(el("h2", "titulo-secao", "2. Comece"));
+        tela.appendChild(el("h2", "titulo-secao", "2. Quantas questões?"));
+        const tamanhos = el("div", "chips chips-quebra tamanho-sessao");
+        [10, 20, 30, 50, 100, 0].forEach(n => {
+            const b = el("button", "chip" + (n === TAM ? " ativa" : ""), n === 0 ? "♾️ Sem limite" : n + " questões");
+            b.type = "button";
+            b.addEventListener("click", () => {
+                TAM = n;
+                try { localStorage.setItem("studyplan-tamanho-questoes", String(n)); } catch (e) {}
+                inicio();
+            });
+            tamanhos.appendChild(b);
+        });
+        tela.appendChild(tamanhos);
+
+        tela.appendChild(el("h2", "titulo-secao", "3. Comece"));
         const base = daMateria(materia);
-        const b1 = el("button", "botao grande", `▶ Fazer ${Math.min(TAM, base.length)} questões`);
+        const qtd = TAM > 0 ? Math.min(TAM, base.length) : base.length;
+        const b1 = el("button", "botao grande", `▶ Fazer ${qtd} questões`);
         b1.type = "button";
         b1.addEventListener("click", () => {
             // prioriza as que errei e as que nunca fiz
             const peso = q => !prog[q.id] ? 1 : prog[q.id].ult === false ? 0 : 2 + Math.random();
-            iniciar(embaralhar(base).sort((a, b) => peso(a) - peso(b)).slice(0, TAM));
+            iniciar(cortar(embaralhar(base).sort((a, b) => peso(a) - peso(b))));
         });
         tela.appendChild(b1);
         const doTJ = base.filter(q => q.tj);
         if (doTJ.length) {
-            const b3 = el("button", "botao secundario grande", `⭐ Só o que já caiu no TJ-SP (${doTJ.length})`);
+            const qtdTJ = TAM > 0 ? Math.min(TAM, doTJ.length) : doTJ.length;
+            const b3 = el("button", "botao secundario grande", `⭐ Só o que já caiu no TJ-SP (${qtdTJ} de ${doTJ.length})`);
             b3.type = "button";
             b3.addEventListener("click", () => {
                 const peso = q => !prog[q.id] ? 1 : prog[q.id].ult === false ? 0 : 2 + Math.random();
-                iniciar(embaralhar(doTJ).sort((a, b) => peso(a) - peso(b)).slice(0, TAM));
+                iniciar(cortar(embaralhar(doTJ).sort((a, b) => peso(a) - peso(b))));
             });
             tela.appendChild(b3);
         }
         const erradas = base.filter(q => prog[q.id] && prog[q.id].ult === false);
         if (erradas.length) {
-            const b2 = el("button", "botao secundario grande", `❌ Refazer as que errei (${erradas.length})`);
+            const qtdErr = TAM > 0 ? Math.min(TAM, erradas.length) : erradas.length;
+            const b2 = el("button", "botao secundario grande", `❌ Refazer as que errei (${qtdErr} de ${erradas.length})`);
             b2.type = "button";
-            b2.addEventListener("click", () => iniciar(embaralhar(erradas)));
+            b2.addEventListener("click", () => iniciar(cortar(embaralhar(erradas))));
             tela.appendChild(b2);
         }
         const zerar = el("button", "botao-link", "Zerar progresso das questões");

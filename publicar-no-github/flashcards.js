@@ -181,9 +181,41 @@ function embaralhar(lista) {
 }
 
 // Monta a fila de cartões da sessão de acordo com o modo
+// Tamanho da sessão escolhido pelo usuário (0 = sem limite)
+let tamanhoCartoes = TAMANHO_SESSAO;
+try { const t = localStorage.getItem("studyplan-tamanho-cartoes"); if (t !== null) tamanhoCartoes = Number(t); } catch (e) {}
+const cortar = lista => tamanhoCartoes > 0 ? lista.slice(0, tamanhoCartoes) : lista;
+
+(function montarSeletorTamanho() {
+    const modos = document.querySelector(".modos");
+    if (!modos) return;
+    const titulo = document.createElement("h2");
+    titulo.className = "titulo-secao";
+    titulo.textContent = "3. Quantos cartões?";
+    const caixa = document.createElement("div");
+    caixa.className = "chips chips-quebra tamanho-sessao";
+    function desenhar() {
+        caixa.innerHTML = "";
+        [10, 20, 30, 50, 100, 0].forEach(n => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "chip" + (n === tamanhoCartoes ? " ativa" : "");
+            b.textContent = n === 0 ? "♾️ Sem limite" : n + " cartões";
+            b.addEventListener("click", () => {
+                tamanhoCartoes = n;
+                try { localStorage.setItem("studyplan-tamanho-cartoes", String(n)); } catch (e) {}
+                desenhar();
+            });
+            caixa.appendChild(b);
+        });
+    }
+    desenhar();
+    modos.after(titulo, caixa);
+})();
+
 function montarSessao(modo, base) {
-    if (modo === "erros") return embaralhar(base.filter(paraRevisar)).slice(0, TAMANHO_SESSAO);
-    if (modo === "todos") return embaralhar(base);
+    if (modo === "erros") return cortar(embaralhar(base.filter(paraRevisar)));
+    if (modo === "todos") return cortar(embaralhar(base));
 
     // Revisão inteligente: primeiro os errados, depois os novos,
     // depois os de caixa mais baixa / vistos há mais tempo.
@@ -193,9 +225,8 @@ function montarSessao(modo, base) {
         if (p.caixa === 0) return 0;      // errado: prioridade máxima
         return 1 + p.caixa + Math.random() * 0.5;
     };
-    return embaralhar(base)
-        .sort((a, b) => peso(a) - peso(b))
-        .slice(0, TAMANHO_SESSAO);
+    return cortar(embaralhar(base)
+        .sort((a, b) => peso(a) - peso(b)));
 }
 
 $("botaoComecar").addEventListener("click", () => {
