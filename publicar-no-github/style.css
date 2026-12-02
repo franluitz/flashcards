@@ -634,6 +634,15 @@ select {
     color: #a0a7b5;
 }
 
+.tarefa-link {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #4f6bed;
+    text-decoration: none;
+}
+
 .tarefa.atrasada .tarefa-info p {
     color: #d14b4b;
     font-weight: bold;

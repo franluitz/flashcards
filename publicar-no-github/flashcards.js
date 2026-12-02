@@ -28,7 +28,9 @@ const ICONES = {
     "Estatuto da Pessoa com Deficiência": "♿",
     "Normas da Corregedoria": "🗂️",
     "Atualidades 2026": "🌎",
-    "Informática": "🖥️"
+    "Informática": "🖥️",
+    "Matemática": "➗",
+    "Raciocínio Lógico": "🧩"
 };
 
 

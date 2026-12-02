@@ -290,6 +290,11 @@ body::before {
 .q-alt.errada .q-letra { background: var(--vermelho); color: #fff; }
 
 .q-tj { margin-left: 6px; color: #9a6b00; background: rgba(230,170,0,.18); }
+.q-dificil { margin-left: 6px; color: #b3261e; background: rgba(179,38,30,.12); }
+.q-texto-base { margin: 12px 0 4px; padding: 10px 14px; border-left: 4px solid var(--azul); background: var(--fundo); border-radius: 8px; font-size: .95rem; }
+.q-texto-base summary { cursor: pointer; font-weight: 600; }
+.q-texto-base h3 { margin: 10px 0 6px; font-size: 1rem; }
+.q-texto-base p { margin: 0 0 8px; }
 
 /* ---------- Aba Redações (4 abas em 2x2) ---------- */
 .abas { grid-template-columns: repeat(2, 1fr); }

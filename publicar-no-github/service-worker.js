@@ -9,7 +9,7 @@
 // IMPORTANTE: sempre que alterar algum arquivo do app (HTML, CSS,
 // JS...), mude a versão abaixo (v2, v3...). Assim o navegador
 // percebe que existe um Service Worker novo e atualiza o cache.
-const CACHE_NAME = "studyplan-v17";
+const CACHE_NAME = "studyplan-v19";
 
 // Arquivos essenciais do app ("app shell") guardados para uso offline
 const arquivos = [
@@ -45,6 +45,10 @@ const arquivos = [
     "./questoes-dados-11.js",
     "./questoes-dados-12.js",
     "./questoes-dados-13.js",
+    "./questoes-dados-14.js",
+    "./simulados/simulado-tjsp-01.html",
+    "./simulados/simulado-tjsp-02.html",
+    "./simulados/cards-raciocinio-logico.html",
     "./redacoes.js",
     "./redacoes-tela.js",
     "./questoes-tela.js",

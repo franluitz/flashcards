@@ -93,6 +93,17 @@
             });
             tela.appendChild(b3);
         }
+        const dificeis = base.filter(q => q.dificil);
+        if (dificeis.length) {
+            const qtdDif = TAM > 0 ? Math.min(TAM, dificeis.length) : dificeis.length;
+            const b4 = el("button", "botao secundario grande", `🔥 Só as de nível difícil (${qtdDif} de ${dificeis.length})`);
+            b4.type = "button";
+            b4.addEventListener("click", () => {
+                const peso = q => !prog[q.id] ? 1 : prog[q.id].ult === false ? 0 : 2 + Math.random();
+                iniciar(cortar(embaralhar(dificeis).sort((a, b) => peso(a) - peso(b))));
+            });
+            tela.appendChild(b4);
+        }
         const erradas = base.filter(q => prog[q.id] && prog[q.id].ult === false);
         if (erradas.length) {
             const qtdErr = TAM > 0 ? Math.min(TAM, erradas.length) : erradas.length;
@@ -137,6 +148,17 @@
         const card = el("article", "cartao");
         card.appendChild(el("span", "etiqueta", `${ICONE(q.d)} ${q.d}`));
         if (q.tj) card.appendChild(el("span", "etiqueta q-tj", "⭐ Já caiu no TJ-SP"));
+        if (q.dificil) card.appendChild(el("span", "etiqueta q-dificil", "🔥 Nível difícil"));
+        if (q.texto) {
+            // texto-base das questões de interpretação (conteúdo fixo, escrito no próprio app)
+            const det = el("details", "q-texto-base");
+            det.open = true;
+            det.appendChild(el("summary", "", "📄 Texto para a questão"));
+            const corpo = el("div");
+            corpo.innerHTML = q.texto;
+            det.appendChild(corpo);
+            card.appendChild(det);
+        }
         card.appendChild(el("p", "q-enunciado", q.enun));
         const alts = el("div", "q-alternativas");
         const botoes = q.alt.map((txt, k) => {
@@ -172,7 +194,7 @@
         verso.appendChild(gab);
         verso.appendChild(el("h3", "", certo ? "💡 Comentário" : "❗ Por que a resposta é " + LETRAS[q.resp]));
         verso.appendChild(el("p", "explicacao", q.exp));
-        const icone = q.d === "Língua Portuguesa" ? "📘 Regra –" : q.d === "Atualidades 2026" ? "📰" : q.d === "Informática" ? "🖥️" : "📜";
+        const icone = q.d === "Língua Portuguesa" ? "📘 Regra –" : q.d === "Atualidades 2026" ? "📰" : q.d === "Informática" ? "🖥️" : (q.d === "Matemática" || q.d === "Raciocínio Lógico") ? "🧮" : "📜";
         verso.appendChild(el("h3", "", `${icone} ${q.ref}`));
         verso.appendChild(el("blockquote", "texto-lei", q.lei));
         const prox = el("button", "botao grande", sessao.i + 1 < sessao.fila.length ? "Próxima →" : "Ver resultado");

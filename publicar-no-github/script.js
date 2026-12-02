@@ -117,6 +117,9 @@ const DISCIPLINAS = {
     "Direito Administrativo":        { icone: "🏢", cor: "fundo-azul" },
     "Normas da Corregedoria (TJSP)": { icone: "📋", cor: "fundo-verde" },
     "Língua Portuguesa":             { icone: "✍️", cor: "fundo-roxo" },
+    "Matemática":                    { icone: "➗", cor: "fundo-verde" },
+    "Raciocínio Lógico":             { icone: "🧩", cor: "fundo-roxo" },
+    "Simulados e revisão":           { icone: "🔥", cor: "fundo-azul" },
     "Outras":                        { icone: "📝", cor: "fundo-azul" }
 };
 
@@ -184,7 +187,42 @@ const EDITAL_TJSP = {
         "Português – Pontuação",
         "Português – Classes de palavras, conjunções e vozes verbais",
         "Português – Sinônimos, antônimos e parônimos"
+    ],
+    "Raciocínio Lógico": [
+        "RLM – Cards: tabela-verdade e conectivos",
+        "RLM – Cards: negação (De Morgan e condicional)",
+        "RLM – Cards: equivalências (contrapositiva, “ou”, “somente se”)",
+        "RLM – Cards: quantificadores (todo, algum, nenhum)",
+        "RLM – Verdade/mentira, posicionamento e sequências",
+        "RLM – Contagem, probabilidade e conjuntos"
+    ],
+    "Simulados e revisão": [
+        "Fazer o Simulado 01 (57 questões, ~3h45)",
+        "Revisar os erros do Simulado 01",
+        "Fazer o Simulado 02 – nível difícil (57 questões, ~3h45)",
+        "Revisar os erros do Simulado 02",
+        "Questões de nível difícil no app (botão 🔥)"
+    ],
+    // Por último, de propósito: Matemática só entra depois de dominar o RLM.
+    // São apenas revisões (porcentagem, regra de três e MMC/MDC já foram estudados).
+    "Matemática": [
+        "Revisar Matemática – Porcentagem (aumentos e descontos sucessivos)",
+        "Revisar Matemática – Regra de três e proporção",
+        "Revisar Matemática – MMC e MDC (problemas de pacotes e coincidências)"
     ]
+};
+
+// Tarefas que abrem uma página do app (simulados, cards, questões)
+const LINKS_TAREFAS = {
+    "RLM – Cards: tabela-verdade e conectivos": "simulados/cards-raciocinio-logico.html",
+    "RLM – Cards: negação (De Morgan e condicional)": "simulados/cards-raciocinio-logico.html",
+    "RLM – Cards: equivalências (contrapositiva, “ou”, “somente se”)": "simulados/cards-raciocinio-logico.html",
+    "RLM – Cards: quantificadores (todo, algum, nenhum)": "simulados/cards-raciocinio-logico.html",
+    "Fazer o Simulado 01 (57 questões, ~3h45)": "simulados/simulado-tjsp-01.html",
+    "Revisar os erros do Simulado 01": "simulados/simulado-tjsp-01.html",
+    "Fazer o Simulado 02 – nível difícil (57 questões, ~3h45)": "simulados/simulado-tjsp-02.html",
+    "Revisar os erros do Simulado 02": "simulados/simulado-tjsp-02.html",
+    "Questões de nível difícil no app (botão 🔥)": "flashcards.html"
 };
 
 
@@ -349,6 +387,13 @@ function renderizarLista() {
         detalhes.textContent = `${tarefa.disciplina} • Prazo: ${formatarData(tarefa.prazo)}`
             + (atrasada ? " • Atrasada!" : "");
         info.append(titulo, detalhes);
+        if (LINKS_TAREFAS[tarefa.nome]) {
+            const abrir = document.createElement("a");
+            abrir.href = LINKS_TAREFAS[tarefa.nome];
+            abrir.className = "tarefa-link";
+            abrir.textContent = "Abrir →";
+            info.appendChild(abrir);
+        }
 
         const botaoExcluir = document.createElement("button");
         botaoExcluir.type = "button";
