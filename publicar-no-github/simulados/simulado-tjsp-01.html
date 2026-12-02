@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulado 01 – Escrevente Técnico Judiciário TJSP (estilo VUNESP)</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--muted:#5b6575;--line:#dde2ea;--accent:#1f4e8c;--ok:#1d7a46;--okbg:#e7f5ec;--bad:#b3261e;--badbg:#fbeaea;}
+  @media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--ink:#e6e9ee;--muted:#9aa4b2;--line:#2e343e;--accent:#7fb0ff;--ok:#5fd394;--okbg:#18301f;--bad:#ff8a80;--badbg:#3a1c1c;}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:24px 16px 120px}
+  h1{font-size:1.5rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:36px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+  .sub{color:var(--muted);margin:0 0 16px}
+  .info{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:.93rem}
+  .info ul{margin:6px 0 0;padding-left:20px}
+  .texto{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:16px 18px;margin:12px 0 18px}
+  .texto h3{margin:0 0 8px;font-size:1rem}
+  .texto p{margin:0 0 10px;text-indent:1.5em}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+  .q .tag{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .q .enun{margin:4px 0 10px;font-weight:500}
+  .q label{display:flex;gap:10px;padding:7px 10px;border-radius:7px;cursor:pointer;border:1px solid transparent}
+  .q label:hover{background:var(--bg)}
+  .q input{margin-top:5px;accent-color:var(--accent)}
+  .q.done label{cursor:default}
+  .q label.correct{background:var(--okbg);border-color:var(--ok)}
+  .q label.wrong{background:var(--badbg);border-color:var(--bad)}
+  .exp{display:none;margin-top:10px;padding:10px 12px;border-radius:7px;background:var(--bg);font-size:.92rem}
+  .q.done .exp{display:block}
+  .status{font-weight:600}
+  .status.ok{color:var(--ok)} .status.bad{color:var(--bad)}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px}
+  .bar .in{max-width:860px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .bar .grow{flex:1;color:var(--muted);font-size:.92rem}
+  button{font:inherit;padding:8px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  button.sec{background:transparent;color:var(--accent)}
+  #resultado{display:none}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+  td.n{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Simulado 01 – Escrevente Técnico Judiciário (TJSP)</h1>
+  <p class="sub">Questões inéditas no estilo VUNESP, com 5 alternativas e uma só correta. Elas seguem a estrutura do edital TJSP 2025.</p>
+
+  <div class="info">
+    <strong>Estrutura da prova real (edital 2025, 70 questões, 5 h)</strong>
+    <ul>
+      <li><b>Bloco I – Língua Portuguesa:</b> 16 questões (eliminatório: mínimo de 50% de acertos)</li>
+      <li><b>Bloco II – Conhecimentos em Direito:</b> 30 questões (eliminatório: mínimo de 50% de acertos)</li>
+      <li><b>Bloco III – Conhecimentos Gerais:</b> 24 questões (Atualidades 4, Matemática 4, Informática 9, Raciocínio Lógico 7). Este bloco conta só para a classificação.</li>
+      <li>A prova também tem uma <b>redação</b> dissertativo-argumentativa, de caráter eliminatório.</li>
+    </ul>
+    <p style="margin:8px 0 0">Este simulado tem <b>57 questões</b>: os Blocos I e II completos, mais Matemática (4) e Raciocínio Lógico (7). Informática e Atualidades ficaram de fora. Tempo sugerido: cerca de <b>3h45</b>.</p>
+  </div>
+
+  <div id="prova"></div>
+
+  <div id="resultado">
+    <h2>Resultado</h2>
+    <div class="info" id="resTab"></div>
+  </div>
+</div>
+
+<div class="bar"><div class="in">
+  <span class="grow" id="progresso">0/57 respondidas · ⏱ <span id="timer">00:00:00</span></span>
+  <button class="sec" id="btnLimpar">Recomeçar</button>
+  <button id="btnCorrigir">Corrigir simulado</button>
+</div></div>
+
+<script>
+const TEXTO = `<h3>A pressa e o processo</h3>
+<p>Durante décadas, a imagem do fórum esteve associada a pilhas de papel que se acumulavam nos balcões e nos corredores. Quem precisava consultar um processo enfrentava filas, aguardava o funcionário localizar os autos e, não raro, voltava para casa sem a informação desejada. A digitalização prometeu encerrar esse cenário e, em grande medida, cumpriu a promessa: hoje, uma petição pode ser protocolada de madrugada, de qualquer lugar do país.</p>
+<p>No entanto, seria ingênuo supor que a tecnologia, por si só, resolva a lentidão da Justiça. O processo eletrônico elimina o tempo morto do transporte de papéis, mas não elimina o tempo necessário à reflexão. Um juiz continua precisando ler, ponderar e decidir; um servidor continua precisando conferir prazos, intimar partes e certificar atos. Acelerar a tramitação sem preservar o cuidado seria trocar um problema antigo por outro, talvez mais grave: decisões rápidas, porém mal fundamentadas.</p>
+<p>Há, ainda, um risco menos visível. A facilidade de acesso aos sistemas estimula a multiplicação de petições, muitas delas desnecessárias, que ocupam a atenção de quem deveria se dedicar aos casos complexos. A tecnologia, que deveria liberar tempo, acaba às vezes por consumi-lo.</p>
+<p>Talvez a lição seja simples: ferramentas não substituem critérios. A informatização é bem-vinda, desde que venha acompanhada de gestão, de treinamento e, sobretudo, de uma cultura que valorize a qualidade tanto quanto a velocidade.</p>
+<p style="text-indent:0;text-align:right;color:var(--muted);font-size:.85rem">(Texto elaborado para este simulado)</p>`;
+
+// Em cada questão, a alternativa correta é sempre a primeira ("c" = correta);
+// a ordem exibida é embaralhada de forma fixa (semente), então o gabarito não muda entre aberturas.
+const BLOCOS = [
+ {id:"I", nome:"Bloco I – Língua Portuguesa", min:0.5, texto:TEXTO, qs:[
+  {t:"Interpretação", e:"De acordo com o texto, é correto afirmar que o autor",
+   c:"reconhece os ganhos da digitalização, mas sustenta que ela não dispensa gestão, critério e cuidado na análise dos processos.",
+   o:["defende o retorno parcial aos autos em papel, mais seguros e menos sujeitos ao excesso de petições.",
+      "atribui a lentidão da Justiça exclusivamente à falta de investimento em tecnologia.",
+      "considera que a rapidez das decisões é, por si só, garantia de qualidade da prestação jurisdicional.",
+      "afirma que a digitalização não cumpriu nenhuma das promessas feitas aos usuários do fórum."],
+   x:"O texto admite que a digitalização “cumpriu a promessa” em grande medida (1º §), mas alerta que “ferramentas não substituem critérios” (4º §). As demais alternativas extrapolam ou contradizem o texto."},
+  {t:"Vocabulário", e:"No trecho “e, não raro, voltava para casa sem a informação desejada” (1º parágrafo), a expressão destacada “não raro” tem sentido equivalente a",
+   c:"frequentemente.", o:["raramente.","excepcionalmente.","jamais.","tardiamente."],
+   x:"“Não raro” = não é raro acontecer = com frequência. É uma litotes (afirmação por meio da negação do contrário)."},
+  {t:"Conectivos", e:"Assinale a alternativa em que a substituição de “No entanto”, no início do 2º parágrafo, mantém o sentido e a correção do texto.",
+   c:"Contudo, seria ingênuo supor…", o:["Portanto, seria ingênuo supor…","Porque seria ingênuo supor…","Assim, seria ingênuo supor…","Conforme seria ingênuo supor…"],
+   x:"“No entanto” é conjunção adversativa (oposição). Equivale a “contudo”, “todavia”, “entretanto”, “porém”. “Portanto” e “assim” são conclusivas; “porque” é causal/explicativa; “conforme” é conformativa."},
+  {t:"Coesão", e:"Em “A tecnologia, que deveria liberar tempo, acaba às vezes por consumi-lo.” (3º parágrafo), o pronome “lo” retoma",
+   c:"“tempo”.", o:["“a tecnologia”.","“o acesso”.","“o sistema”.","“o processo”."],
+   x:"O pronome oblíquo “o” (que vira “lo” depois de verbo terminado em -r) retoma o termo masculino singular mais próximo e compatível com o sentido: “tempo”. A tecnologia acaba por consumir o tempo."},
+  {t:"Interpretação", e:"No 3º parágrafo, o autor aponta, essencialmente,",
+   c:"um efeito paradoxal: a ferramenta criada para poupar tempo pode acabar consumindo-o.",
+   o:["uma solução definitiva para o excesso de petições.","uma crítica aos advogados que atuam em casos complexos.",
+      "a impossibilidade de acesso aos sistemas eletrônicos.","um elogio irrestrito à multiplicação de petições."],
+   x:"O parágrafo mostra um paradoxo: a facilidade de acesso multiplica petições desnecessárias, e assim “a tecnologia, que deveria liberar tempo, acaba às vezes por consumi-lo”."},
+  {t:"Conectivos", e:"Em “A informatização é bem-vinda, desde que venha acompanhada de gestão…” (4º parágrafo), a expressão “desde que” estabelece entre as orações relação de",
+   c:"condição.", o:["tempo.","causa.","concessão.","comparação."],
+   x:"Aqui “desde que” equivale a “contanto que”, “caso”: a informatização é bem-vinda <i>sob a condição</i> de vir acompanhada de gestão. Atenção: com verbo no indicativo, “desde que” pode indicar tempo (“desde que cheguei…”). Aqui o subjuntivo “venha” indica condição."},
+  {t:"Crase", e:"Assinale a alternativa em que o acento indicativo de crase está empregado de acordo com a norma-padrão.",
+   c:"O servidor dirigiu-se à sala de audiências às 14 horas.",
+   o:["A petição foi encaminhada à um advogado da parte.","Começou à chover durante a sessão do júri.",
+      "Refiro-me à essa decisão proferida ontem.","O juiz ficou frente à frente com o acusado."],
+   x:"“Dirigir-se a + a sala” = à. Em hora determinada, “às 14 horas” também leva crase. Não há crase antes de artigo indefinido (um), de verbo (chover), de pronome demonstrativo “essa” nem em expressões com palavras repetidas (frente a frente)."},
+  {t:"Concordância verbal", e:"Assinale a alternativa redigida de acordo com a norma-padrão quanto à concordância verbal.",
+   c:"Existem prazos que não podem ser prorrogados.",
+   o:["Fazem dois anos que o processo tramita na vara.","Houveram muitas petições protocoladas ontem.",
+      "Precisam-se de escreventes no cartório.","Devem haver soluções para o acúmulo de processos."],
+   x:"“Existir” é pessoal e concorda com o sujeito “prazos”. “Fazer” indicando tempo e “haver” no sentido de existir são impessoais: “Faz dois anos”, “Houve muitas petições”, “Deve haver soluções”. Com verbo transitivo indireto + “se” (índice de indeterminação), o verbo fica no singular: “Precisa-se de escreventes”."},
+  {t:"Regência", e:"Assinale a alternativa correta quanto à regência verbal, segundo a norma-padrão.",
+   c:"Muitos candidatos aspiram ao cargo de escrevente.",
+   o:["Prefiro estudar Direito do que estudar Matemática.","O servidor assistiu o depoimento da testemunha.",
+      "Todos devem obedecer o regimento interno.","Esqueci do prazo para a contestação."],
+   x:"“Aspirar” no sentido de desejar pede a preposição “a”. Correções: “Prefiro estudar Direito a estudar Matemática”; “assistiu ao depoimento” (assistir = ver); “obedecer ao regimento”; “Esqueci o prazo” ou “Esqueci-me do prazo”."},
+  {t:"Pontuação", e:"Assinale a alternativa em que a pontuação está de acordo com a norma-padrão.",
+   c:"Os servidores, que estavam em teletrabalho, participaram da reunião virtual.",
+   o:["Os servidores do cartório, entregaram o relatório ao juiz.","O juiz determinou, a intimação das partes.",
+      "A audiência, foi redesignada para o dia seguinte.","Os autos foram remetidos ao tribunal e o advogado, foi intimado."],
+   x:"A oração adjetiva explicativa (“que estavam em teletrabalho”) fica entre vírgulas. Nas demais há vírgula separando sujeito e verbo, ou verbo e complemento, o que é proibido."},
+  {t:"Colocação pronominal", e:"Assinale a alternativa em que a colocação do pronome está de acordo com a norma-padrão.",
+   c:"Nunca se viu tamanho volume de petições.",
+   o:["Não esqueça-se de conferir os prazos.","Me disseram que a audiência foi adiada.",
+      "O escrevente tinha preparado-se para a correição.","Quando chamou-me, eu já havia saído."],
+   x:"Palavras negativas (“nunca”, “não”) e conjunções subordinativas (“quando”) atraem o pronome (próclise): “Não se esqueça”, “Quando me chamou”. Não se inicia frase com pronome oblíquo átono: “Disseram-me”. Com particípio, o pronome vai junto do auxiliar: “tinha-se preparado”."},
+  {t:"Vozes verbais", e:"A frase “O sistema registra todas as movimentações processuais” está corretamente transposta para a voz passiva analítica em:",
+   c:"Todas as movimentações processuais são registradas pelo sistema.",
+   o:["Todas as movimentações processuais foram registradas pelo sistema.","Registram-se todas as movimentações processuais no sistema.",
+      "Todas as movimentações processuais serão registradas pelo sistema.","O sistema tem registrado todas as movimentações processuais."],
+   x:"Na passiva analítica (ser + particípio), o tempo verbal tem de ser mantido: “registra” (presente) passa a “são registradas”. “Foram” e “serão” mudam o tempo. “Registram-se” é passiva sintética. A última alternativa continua na voz ativa."},
+  {t:"Pronome relativo", e:"Assinale a alternativa que completa corretamente a frase: “Este é o processo ______ autos foram digitalizados na semana passada.”",
+   c:"cujos", o:["cujo os","que os","onde os","o qual os"],
+   x:"“Cujo” indica posse e concorda com o termo seguinte (autos → cujos). Ele nunca vem acompanhado de artigo (“cujo os” é errado)."},
+  {t:"Tempos verbais", e:"Em “Acelerar a tramitação sem preservar o cuidado seria trocar um problema antigo por outro” (2º parágrafo), a forma verbal “seria” expressa",
+   c:"uma hipótese, apresentada como consequência de uma condição.",
+   o:["um fato passado já concluído.","uma ordem dirigida ao leitor.",
+      "um fato habitual no presente.","uma certeza sobre o futuro."],
+   x:"O futuro do pretérito (“seria”) indica hipótese ou condição: <i>se</i> se acelerasse sem cuidado, <i>seria</i> trocar um problema por outro."},
+  {t:"Mal / mau", e:"Assinale a alternativa em que o termo destacado está empregado corretamente.",
+   c:"As decisões estavam MAL fundamentadas.",
+   o:["O réu teve um MAL comportamento na audiência.","Aquele foi um MAU negócio, e o advogado agiu MAU.",
+      "O servidor estava de MAL humor.","Não há MAU que dure para sempre."],
+   x:"“Mal” é advérbio (oposto de “bem”) ou substantivo (“o mal”). “Mau” é adjetivo (oposto de “bom”). O correto é: mau comportamento, agiu mal, mau humor, não há mal que dure para sempre."},
+  {t:"Sinonímia", e:"No 4º parágrafo, o termo “sobretudo” pode ser substituído, sem alteração de sentido, por",
+   c:"principalmente.", o:["entretanto.","inclusive não.","em contrapartida.","eventualmente."],
+   x:"“Sobretudo” é advérbio de destaque e equivale a “principalmente”, “especialmente”, “acima de tudo”."}
+ ]},
+
+ {id:"II", nome:"Bloco II – Conhecimentos em Direito", min:0.5, qs:[
+  // Código Penal – crimes contra a Administração Pública
+  {t:"Direito Penal – Peculato culposo", e:"No peculato culposo (art. 312, § 3º, do Código Penal), a reparação do dano",
+   c:"extingue a punibilidade se for anterior à sentença irrecorrível; se lhe for posterior, reduz de metade a pena imposta.",
+   o:["extingue a punibilidade em qualquer momento, inclusive depois do trânsito em julgado.","reduz a pena de um a dois terços, se feita até o recebimento da denúncia.",
+      "não produz efeito penal, apenas civil.","extingue a punibilidade somente se feita antes do oferecimento da denúncia."],
+   x:"Art. 312, § 3º, CP: reparação antes da sentença irrecorrível = extinção da punibilidade; depois dela = pena reduzida de metade. Só vale para o peculato <b>culposo</b>."},
+  {t:"Direito Penal – Concussão", e:"Um escrevente <b>exige</b> de um advogado R$ 2.000,00 para dar andamento mais rápido a um processo, em razão da função que ocupa. Em tese, o servidor praticou",
+   c:"concussão.", o:["corrupção passiva.","prevaricação.","advocacia administrativa.","peculato."],
+   x:"Concussão (art. 316, CP) é <b>exigir</b> vantagem indevida em razão da função. A corrupção passiva (art. 317) é <b>solicitar ou receber</b> a vantagem, ou aceitar a promessa dela. O verbo “exigir” decide a questão: é um típico “peguinha” da VUNESP."},
+  {t:"Direito Penal – Prevaricação", e:"O funcionário público que retarda, indevidamente, ato de ofício para satisfazer sentimento pessoal comete o crime de",
+   c:"prevaricação.", o:["condescendência criminosa.","corrupção passiva privilegiada.","concussão.","excesso de exação."],
+   x:"Art. 319, CP: “Retardar ou deixar de praticar, indevidamente, ato de ofício, ou praticá-lo contra disposição expressa de lei, para satisfazer interesse ou sentimento pessoal”. A condescendência criminosa (art. 320) é deixar, por indulgência, de responsabilizar subordinado que cometeu infração."},
+  {t:"Direito Penal – Funcionário público", e:"Nos termos do art. 327 do Código Penal, é correto afirmar que",
+   c:"considera-se funcionário público, para efeitos penais, quem, embora transitoriamente ou sem remuneração, exerce cargo, emprego ou função pública.",
+   o:["somente o servidor efetivo e estável é considerado funcionário público para efeitos penais.",
+      "o estagiário nunca é considerado funcionário público para efeitos penais, pois não é remunerado como servidor.",
+      "a pena é aumentada de metade quando o autor ocupa cargo em comissão.",
+      "não se equipara a funcionário público quem trabalha em empresa contratada para executar atividade típica da Administração."],
+   x:"Art. 327, caput: o conceito penal é amplo (vale mesmo para quem atua de forma transitória ou sem remuneração). O § 1º equipara a funcionário quem trabalha em empresa contratada ou conveniada para atividade típica. O § 2º aumenta a pena em <b>um terço</b> (não metade) para cargos em comissão ou funções de direção e assessoramento."},
+  // CPP
+  {t:"Processo Penal – Inquérito", e:"Segundo o Código de Processo Penal, a autoridade policial",
+   c:"não poderá mandar arquivar autos de inquérito.",
+   o:["poderá arquivar o inquérito quando entender que o fato é atípico.","poderá arquivar o inquérito após ouvir o Ministério Público.",
+      "deverá arquivar o inquérito se não concluí-lo em 30 dias.","poderá arquivar o inquérito se a vítima desistir da representação em crime de ação pública incondicionada."],
+   x:"Art. 17, CPP: “A autoridade policial não poderá mandar arquivar autos de inquérito.” Essa é uma das frases de lei seca mais cobradas."},
+  {t:"Processo Penal – Flagrante", e:"Considera-se em flagrante delito, nos termos do art. 302 do CPP, quem",
+   c:"é encontrado, logo depois, com instrumentos, armas, objetos ou papéis que façam presumir ser ele autor da infração.",
+   o:["é localizado uma semana depois do crime, em razão de investigação policial.","confessa espontaneamente o crime à autoridade policial, dias após o fato.",
+      "é reconhecido por fotografia na delegacia, um mês depois do fato.","é apontado como suspeito em denúncia anônima, sem qualquer outro elemento."],
+   x:"Art. 302, IV, CPP: flagrante presumido (ou ficto). As outras hipóteses são flagrante próprio (está cometendo a infração ou acaba de cometê-la) e impróprio (é perseguido logo após o fato)."},
+  {t:"Processo Penal – Citação", e:"Verificando o oficial de justiça que o réu se oculta para não ser citado, o CPP determina que",
+   c:"seja certificada a ocorrência e realizada a citação com hora certa, na forma do CPC.",
+   o:["seja imediatamente decretada a prisão preventiva do réu.","seja feita a citação por edital, com prazo de 15 dias.",
+      "o processo seja suspenso, junto com o curso do prazo prescricional.","seja nomeado curador especial, dispensando-se a citação."],
+   x:"Art. 362, CPP: réu que se oculta → citação com hora certa (arts. 252 a 254 do CPC). Se, depois disso, ele não comparecer, será nomeado defensor dativo. A citação por edital é para o réu que não é encontrado (art. 361)."},
+  {t:"Lei nº 9.099/95 – Menor potencial ofensivo", e:"Consideram-se infrações penais de menor potencial ofensivo, para os efeitos da Lei nº 9.099/95,",
+   c:"as contravenções penais e os crimes a que a lei comine pena máxima não superior a 2 anos, cumulada ou não com multa.",
+   o:["apenas as contravenções penais.","os crimes com pena mínima não superior a 1 ano.",
+      "os crimes com pena máxima não superior a 4 anos, sem violência ou grave ameaça.","os crimes punidos apenas com multa, excluídas as contravenções."],
+   x:"Art. 61 da Lei nº 9.099/95. Não confunda: pena <b>mínima</b> não superior a 1 ano é requisito da suspensão condicional do processo (art. 89)."},
+  // CPC
+  {t:"Processo Civil – Prazos", e:"Segundo o Código de Processo Civil, na contagem de prazo em dias, estabelecido por lei ou pelo juiz,",
+   c:"computar-se-ão somente os dias úteis, regra que se aplica apenas aos prazos processuais.",
+   o:["computar-se-ão os dias corridos, salvo disposição em contrário.","computar-se-ão somente os dias úteis, tanto para prazos processuais quanto materiais.",
+      "excluem-se apenas os domingos e feriados nacionais.","computar-se-ão os dias corridos para o Ministério Público e os dias úteis para as partes."],
+   x:"Art. 219, CPC: na contagem em dias, computam-se só os dias úteis. O parágrafo único limita a regra aos prazos <b>processuais</b>."},
+  {t:"Processo Civil – Serventuário", e:"De acordo com o art. 228 do CPC, incumbirá ao serventuário remeter os autos conclusos no prazo de ___ e executar os atos processuais no prazo de ___, contados da data em que houver concluído o ato processual anterior, se lhe foi imposto pela lei, ou da data em que tiver ciência da ordem, quando determinada pelo juiz.",
+   c:"1 (um) dia; 5 (cinco) dias", o:["2 (dois) dias; 10 (dez) dias","5 (cinco) dias; 10 (dez) dias","1 (um) dia; 10 (dez) dias","24 (vinte e quatro) horas; 15 (quinze) dias"],
+   x:"Art. 228, CPC: conclusão em 1 dia, execução dos atos em 5 dias. Compare com o art. 226: o juiz tem 5 dias para despachos, 10 dias para decisões interlocutórias e 30 dias para sentenças. Muito cobrado para escrevente."},
+  {t:"Processo Civil – Segredo de justiça", e:"Nos termos do CPC, tramitam em segredo de justiça os processos",
+   c:"que versem sobre casamento, separação de corpos, divórcio, união estável, filiação, alimentos e guarda de crianças e adolescentes.",
+   o:["em que figure como parte qualquer pessoa jurídica de direito público.","de cobrança de dívidas de valor superior a 40 salários mínimos.",
+      "em que qualquer das partes requeira o sigilo, independentemente de motivo.","que tramitem no Juizado Especial Cível."],
+   x:"Art. 189, II, CPC. Também correm em segredo: os casos em que o exija o interesse público ou social; os que contenham dados protegidos pelo direito à intimidade; e os que versem sobre arbitragem com confidencialidade comprovada."},
+  {t:"Processo Civil – Prazo em dobro", e:"Sobre os prazos do Ministério Público no CPC, é correto afirmar:",
+   c:"o Ministério Público gozará de prazo em dobro para manifestar-se nos autos, que terá início a partir de sua intimação pessoal, salvo quando a lei estabelecer prazo próprio.",
+   o:["o Ministério Público tem prazo em quádruplo para contestar e em dobro para recorrer.","o Ministério Público tem prazo simples, pois atua como fiscal da ordem jurídica.",
+      "o prazo em dobro do Ministério Público aplica-se mesmo quando a lei estabelece prazo próprio para o órgão.","o Ministério Público tem prazo em dobro, contado da publicação no Diário da Justiça Eletrônico."],
+   x:"Art. 180 e § 2º, CPC. A mesma lógica (prazo em dobro e intimação pessoal) vale para a Fazenda Pública (art. 183) e para a Defensoria Pública (art. 186). O CPC/2015 acabou com o prazo em quádruplo."},
+  {t:"Lei nº 9.099/95 – Juizado Cível", e:"No Juizado Especial Cível (Lei nº 9.099/95), nas causas de valor até ____ salários mínimos, as partes comparecerão pessoalmente, podendo ser assistidas por advogado; nas de valor superior, a assistência é obrigatória.",
+   c:"20 (vinte)", o:["40 (quarenta)","10 (dez)","60 (sessenta)","30 (trinta)"],
+   x:"Art. 9º da Lei nº 9.099/95. A competência do JEC vai até <b>40</b> salários mínimos (art. 3º, I). O teto do Juizado da Fazenda Pública é de <b>60</b> salários mínimos (Lei nº 12.153/09)."},
+  {t:"Lei nº 12.153/09 – Fazenda Pública", e:"Nos Juizados Especiais da Fazenda Pública (Lei nº 12.153/2009),",
+   c:"não haverá prazo diferenciado para a prática de qualquer ato processual pelas pessoas jurídicas de direito público, inclusive a interposição de recursos.",
+   o:["a competência abrange causas de até 40 salários mínimos.","podem ser autores as pessoas jurídicas de direito público estaduais e municipais.",
+      "a Fazenda Pública tem prazo em dobro para recorrer.","é obrigatória a remessa necessária das sentenças contrárias ao ente público."],
+   x:"Art. 7º da Lei nº 12.153/09: não há prazo diferenciado. A competência vai até 60 salários mínimos (art. 2º). Podem ser autores as pessoas físicas, as microempresas e as empresas de pequeno porte (art. 5º, I). Não há reexame necessário (art. 11)."},
+  // CF
+  {t:"Constitucional – Inviolabilidade do domicílio", e:"Segundo o art. 5º, XI, da Constituição Federal, a casa é asilo inviolável do indivíduo, ninguém nela podendo penetrar sem consentimento do morador,",
+   c:"salvo em caso de flagrante delito ou desastre, ou para prestar socorro, ou, durante o dia, por determinação judicial.",
+   o:["salvo por determinação judicial, a qualquer hora do dia ou da noite.","salvo por determinação de autoridade policial, durante o dia.",
+      "salvo em caso de flagrante delito, apenas durante o dia.","salvo por ordem do Ministério Público, em caso de urgência."],
+   x:"A ordem judicial só pode ser cumprida <b>durante o dia</b>. Flagrante, desastre e socorro autorizam a entrada a qualquer hora."},
+  {t:"Constitucional – Concurso público", e:"Conforme o art. 37 da Constituição Federal, o prazo de validade do concurso público será de",
+   c:"até 2 anos, prorrogável uma vez, por igual período.",
+   o:["2 anos, prorrogável indefinidamente.","até 4 anos, improrrogável.","até 2 anos, prorrogável duas vezes, por igual período.","1 ano, prorrogável uma vez por até 2 anos."],
+   x:"Art. 37, III, CF. Atenção a palavras como “até”, “uma vez” e “igual período”: são as que a VUNESP costuma trocar."},
+  {t:"Constitucional – Estabilidade", e:"De acordo com o art. 41 da Constituição Federal, o servidor público estável só perderá o cargo",
+   c:"em virtude de sentença judicial transitada em julgado, mediante processo administrativo em que lhe seja assegurada ampla defesa, ou mediante procedimento de avaliação periódica de desempenho, na forma de lei complementar, assegurada ampla defesa.",
+   o:["apenas em virtude de sentença judicial transitada em julgado.","por decisão discricionária do chefe do Poder ao qual está vinculado.",
+      "em virtude de sentença penal condenatória de primeira instância, ainda que pendente recurso.","somente após dois anos de efetivo exercício e por processo administrativo."],
+   x:"Art. 41, § 1º, CF. A estabilidade é adquirida após <b>3 anos</b> de efetivo exercício, e a avaliação especial de desempenho por comissão é obrigatória (§ 4º)."},
+  {t:"Constitucional – Poder Judiciário", e:"Nos termos do art. 92 da Constituição Federal, NÃO é órgão do Poder Judiciário:",
+   c:"o Tribunal de Contas da União.", o:["o Conselho Nacional de Justiça.","o Superior Tribunal de Justiça.","os Tribunais e Juízes Militares.","os Tribunais e Juízes dos Estados e do Distrito Federal e Territórios."],
+   x:"O TCU é órgão auxiliar do Poder Legislativo no controle externo (art. 71). O CNJ, embora não tenha função jurisdicional, está no rol do art. 92 (inciso I-A)."},
+  {t:"Constitucional – Garantias da magistratura", e:"Quanto às garantias dos juízes (art. 95 da CF), a vitaliciedade, no primeiro grau, será adquirida após",
+   c:"2 anos de exercício, dependendo a perda do cargo, nesse período, de deliberação do tribunal a que o juiz estiver vinculado.",
+   o:["3 anos de exercício, como ocorre com os servidores públicos.","a posse, independentemente de prazo.",
+      "5 anos de exercício, mediante aprovação do Conselho Nacional de Justiça.","1 ano de exercício, mediante avaliação de desempenho."],
+   x:"Art. 95, I, CF. Não confunda <b>vitaliciedade</b> (juízes: 2 anos) com <b>estabilidade</b> (servidores: 3 anos)."},
+  {t:"Constitucional – Direitos fundamentais", e:"Assinale a alternativa que está de acordo com o art. 5º da Constituição Federal.",
+   c:"A lei penal não retroagirá, salvo para beneficiar o réu.",
+   o:["A prática do racismo constitui crime afiançável e prescritível.","Haverá pena de morte em tempo de paz, nos crimes hediondos.",
+      "A lei poderá excluir da apreciação do Poder Judiciário lesão de menor valor.","Ninguém será considerado culpado até a sentença penal condenatória de primeira instância."],
+   x:"Art. 5º, XL. O racismo é <b>inafiançável e imprescritível</b> (XLII); só há pena de morte em caso de guerra declarada (XLVII); a lei não exclui lesão ou ameaça a direito da apreciação do Judiciário (XXXV); e a presunção de inocência vai até o <b>trânsito em julgado</b> (LVII)."},
+  // Estatuto dos Servidores SP (Lei 10.261/68)
+  {t:"Estatuto dos Servidores Públicos de SP (Lei nº 10.261/68)", e:"Entre as penas disciplinares previstas no Estatuto dos Funcionários Públicos Civis do Estado de São Paulo, NÃO se inclui a de",
+   c:"advertência.", o:["repreensão.","suspensão.","multa.","demissão a bem do serviço público."],
+   x:"Art. 251 da Lei nº 10.261/68: repreensão, suspensão, multa, demissão, demissão a bem do serviço público e cassação de aposentadoria ou disponibilidade. A “advertência” existe na Lei federal nº 8.112/90, não no estatuto paulista: é um “peguinha” clássico."},
+  {t:"Estatuto dos Servidores Públicos de SP (Lei nº 10.261/68)", e:"Segundo a Lei nº 10.261/68, a pena de suspensão",
+   c:"não excederá 90 dias e poderá, quando houver conveniência para o serviço, ser convertida em multa, ficando o funcionário obrigado a permanecer em serviço.",
+   o:["não excederá 30 dias e não admite conversão em multa.","não excederá 180 dias e implica a perda definitiva do cargo.",
+      "terá duração mínima de 90 dias.","é aplicada somente em caso de abandono de cargo."],
+   x:"Art. 254 da Lei nº 10.261/68: suspensão de até 90 dias, aplicada em caso de falta grave ou reincidência. Ela pode ser convertida em multa de 50% por dia de vencimento ou remuneração, e o servidor continua obrigado a trabalhar."},
+  {t:"Estatuto dos Servidores Públicos de SP (Lei nº 10.261/68)", e:"Nos termos do Estatuto paulista, o funcionário terá direito à licença-prêmio de",
+   c:"90 dias, com todos os direitos e vantagens do cargo, após cada período de 5 anos de exercício ininterrupto, desde que não tenha sofrido qualquer penalidade administrativa.",
+   o:["30 dias a cada ano de exercício.","180 dias a cada 10 anos, sem remuneração.",
+      "60 dias a cada 3 anos, desde que estável.","90 dias a cada 5 anos, ainda que tenha sofrido penalidade de suspensão."],
+   x:"Art. 209 da Lei nº 10.261/68: 90 dias a cada 5 anos de exercício ininterrupto, sem ter sofrido penalidade administrativa no período."},
+  // Res. 850/2021
+  {t:"Resolução TJSP nº 850/2021 – Teletrabalho", e:"Um cartório de primeiro grau (que não é gabinete) tem 9 servidores. Pela Resolução nº 850/2021, o número máximo de servidores em teletrabalho nessa unidade é de",
+   c:"5 servidores.", o:["4 servidores.","6 servidores.","7 servidores.","9 servidores, a critério do juiz."],
+   x:"Art. 9º, III: no primeiro grau (exceto gabinetes), o limite é de até 50% do quadro, com frações arredondadas para o primeiro número inteiro imediatamente superior. 50% de 9 = 4,5, que arredonda para 5. Nas unidades ligadas à Presidência, à Vice-Presidência, à CGJ e às Presidências de Seção, o limite é de 70%. Nos gabinetes, quem define é o juiz ou desembargador."},
+  {t:"Resolução TJSP nº 850/2021 – Teletrabalho", e:"De acordo com a Resolução nº 850/2021, NÃO está impedido de participar do teletrabalho o servidor que",
+   c:"esteja no segundo ano do estágio probatório.",
+   o:["esteja no primeiro ano do estágio probatório.","tenha sofrido penalidade disciplinar nos 2 anos anteriores à solicitação.",
+      "tenha sido relotado pelo processo de remoção nos últimos 6 meses.","não tenha alcançado conceito positivo na avaliação de desempenho mais recente."],
+   x:"Art. 11: a vedação alcança apenas o <b>primeiro</b> ano do estágio probatório. Também são vedados quem tem contraindicação médica, quem foi desligado do teletrabalho por descumprimento nos últimos 6 meses, além dos casos listados nas outras alternativas."},
+  // Res. 963/2025 – eproc
+  {t:"Resolução TJSP nº 963/2025 – eproc", e:"Pela Resolução nº 963/2025, os prazos que vencerem no dia de indisponibilidade do eproc serão prorrogados para o dia útil seguinte à retomada do funcionamento quando a indisponibilidade",
+   c:"ocorrer por qualquer período entre 23h01min e 00h00min.",
+   o:["for de 40 minutos, ocorrida às 15h.","ocorrer às 10h de um dia de expediente, por 3 horas.",
+      "ocorrer em um sábado, por qualquer período.","decorrer de falha na conexão de internet do próprio advogado."],
+   x:"Art. 21: há prorrogação (I) se a indisponibilidade passar de 60 minutos, seguidos ou não, entre 12h e 23h; ou (II) se ocorrer por qualquer período entre 23h01 e 00h00. A indisponibilidade entre 00h01 e 11h59, ou em feriados e fins de semana, não prorroga o prazo (§ 1º). Falha no equipamento ou na conexão do usuário também não (§ 3º)."},
+  {t:"Resolução TJSP nº 963/2025 – eproc", e:"Segundo a Resolução nº 963/2025, é usuário <b>interno</b> do sistema eproc:",
+   c:"o voluntário autorizado pelo Tribunal de Justiça do Estado de São Paulo.",
+   o:["o membro do Ministério Público.","o defensor público.","o perito judicial.","o administrador judicial de recuperação judicial ou falência."],
+   x:"Art. 15, I: são usuários internos os magistrados, servidores, estagiários, servidores cedidos, voluntários e outros auxiliares autorizados pelo TJSP. MP, Defensoria, advogados, peritos, leiloeiros, administradores judiciais etc. são usuários <b>externos</b> (inciso II)."},
+  {t:"Resolução TJSP nº 963/2025 – eproc", e:"Conforme a Resolução nº 963/2025, quando a parte precisar de documento que comprove qualquer evento do processo eletrônico, deverá usar a funcionalidade",
+   c:"“certidão narratória”, que terá a mesma validade de certidão de objeto e pé para todos os fins de direito.",
+   o:["“certidão de distribuição”, emitida exclusivamente pela Corregedoria.","“extrato de movimentação”, sem valor de certidão.",
+      "“certidão narratória”, que só tem validade dentro do próprio processo.","“print de tela”, que vale como certidão de objeto e pé."],
+   x:"Art. 31, parágrafo único. Lembre também: os eventos registrados no eproc <b>equivalem à certificação</b> do ato (art. 28), e o ato é tempestivo se for transmitido até as 24h do último dia, no horário de Brasília (art. 26)."},
+  // Estatuto PcD
+  {t:"Estatuto da Pessoa com Deficiência (Lei nº 13.146/2015)", e:"Nos termos do art. 2º da Lei nº 13.146/2015, considera-se pessoa com deficiência aquela que tem",
+   c:"impedimento de longo prazo de natureza física, mental, intelectual ou sensorial, o qual, em interação com uma ou mais barreiras, pode obstruir sua participação plena e efetiva na sociedade em igualdade de condições com as demais pessoas.",
+   o:["qualquer limitação temporária de locomoção, independentemente de sua duração.","impedimento exclusivamente físico, atestado por junta médica oficial.",
+      "doença grave prevista na legislação do imposto de renda.","incapacidade civil absoluta declarada judicialmente."],
+   x:"Art. 2º da LBI. O ponto central é o impedimento de <b>longo prazo</b> em interação com barreiras (modelo social, não apenas médico)."},
+  {t:"Estatuto da Pessoa com Deficiência (Lei nº 13.146/2015)", e:"De acordo com o art. 6º do Estatuto da Pessoa com Deficiência, a deficiência",
+   c:"não afeta a plena capacidade civil da pessoa, inclusive para casar-se e constituir união estável e exercer o direito à guarda, à tutela, à curatela e à adoção.",
+   o:["torna a pessoa absolutamente incapaz para os atos da vida civil.","impede o casamento, salvo autorização judicial.",
+      "torna a pessoa relativamente incapaz, exigindo sempre curatela.","impede o exercício do direito à adoção."],
+   x:"Art. 6º da Lei nº 13.146/2015: a deficiência não afeta a plena capacidade civil. A curatela é medida extraordinária e proporcional (art. 84 e seguintes)."}
+ ]},
+
+ {id:"III-M", nome:"Bloco III – Matemática", min:0, qs:[
+  {t:"Porcentagem", e:"O preço de um produto sofreu um aumento de 20% e, em seguida, um desconto de 20% sobre o novo valor. Em relação ao preço original, o preço final é",
+   c:"4% menor.", o:["igual.","4% maior.","2% menor.","20% menor."],
+   x:"1,20 × 0,80 = 0,96, ou seja, 96% do preço original: 4% menor."},
+  {t:"Regra de três composta", e:"Seis escreventes, com a mesma produtividade, analisam 180 processos em 5 dias. Mantido o ritmo, quatro escreventes analisarão 240 processos em",
+   c:"10 dias.", o:["8 dias.","6 dias.","9 dias.","12 dias."],
+   x:"Cada escrevente analisa 180 ÷ (6 × 5) = 6 processos por dia. Quatro escreventes fazem 24 por dia, e 240 ÷ 24 = 10 dias."},
+  {t:"Frações", e:"Em um cartório, 2/5 dos processos são cíveis; dos restantes, 1/3 são criminais, e os outros 48 são de família. O total de processos é",
+   c:"120.", o:["100.","144.","160.","180."],
+   x:"Restam 3/5 do total; 1/3 disso (1/5 do total) é criminal, e os outros 2/5 do total são de família. Como 2/5 · T = 48, T = 120."},
+  {t:"Média aritmética", e:"A média aritmética de 5 números é 18. Retirando-se um deles, a média dos 4 restantes passa a ser 16. O número retirado é",
+   c:"26.", o:["24.","22.","20.","28."],
+   x:"Soma dos 5 = 90; soma dos 4 = 64. O número retirado é 90 − 64 = 26."}
+ ]},
+
+ {id:"III-R", nome:"Bloco III – Raciocínio Lógico", min:0, qs:[
+  {t:"Negação – quantificadores", e:"Uma negação lógica da afirmação “Todo escrevente é pontual” é:",
+   c:"Algum escrevente não é pontual.", o:["Nenhum escrevente é pontual.","Todo escrevente não é pontual.","Algum escrevente é pontual.","Nenhum pontual é escrevente."],
+   x:"A negação de “todo A é B” é “algum A não é B” (ou “existe A que não é B”). “Nenhum” é o contrário, e não a negação."},
+  {t:"Negação – condicional", e:"Uma negação lógica de “Se chove, então a audiência é adiada” é:",
+   c:"Chove e a audiência não é adiada.", o:["Se não chove, então a audiência não é adiada.","Não chove e a audiência é adiada.",
+      "Se a audiência é adiada, então chove.","Não chove ou a audiência não é adiada."],
+   x:"~(p → q) ≡ p ∧ ~q. Mantém-se a primeira proposição, troca-se “se… então” por “e” e nega-se a segunda."},
+  {t:"Equivalência lógica", e:"É logicamente equivalente a “Se Pedro estuda, então ele é aprovado”:",
+   c:"Se Pedro não é aprovado, então ele não estuda.", o:["Se Pedro é aprovado, então ele estuda.","Se Pedro não estuda, então ele não é aprovado.",
+      "Pedro estuda e é aprovado.","Pedro estuda ou não é aprovado."],
+   x:"Contrapositiva: p → q ≡ ~q → ~p. Também vale ~p ∨ q (“Pedro não estuda ou é aprovado”). Inverter (q → p) ou negar os dois lados sem inverter não gera equivalência."},
+  {t:"Sequências", e:"Na sequência 3, 7, 15, 31, 63, …, o próximo termo é",
+   c:"127.", o:["125.","126.","95.","131."],
+   x:"Cada termo é o anterior × 2 + 1: 63 × 2 + 1 = 127. Os termos também podem ser escritos como 2ⁿ − 1."},
+  {t:"Associação lógica", e:"Ana, Bruno e Carla ocupam, cada um, um cargo diferente entre escrevente, oficial de justiça e assistente social. Sabe-se que Bruno não é escrevente nem assistente social, e que Carla não é escrevente. Assim,",
+   c:"Ana é escrevente e Carla é assistente social.", o:["Ana é oficial de justiça.","Carla é oficial de justiça.","Bruno é assistente social.","Ana é assistente social e Carla é escrevente."],
+   x:"Bruno só pode ser oficial de justiça. Carla não é escrevente nem oficial, então é assistente social. Sobra para Ana o cargo de escrevente."},
+  {t:"Conjuntos", e:"Dos 60 candidatos de uma turma, 35 estudaram Português, 28 estudaram Matemática e 10 não estudaram nenhuma das duas disciplinas. O número de candidatos que estudaram as duas disciplinas é",
+   c:"13.", o:["3.","10.","15.","18."],
+   x:"Estudaram pelo menos uma: 60 − 10 = 50. Pela fórmula n(A∪B) = n(A) + n(B) − n(A∩B): 50 = 35 + 28 − x, logo x = 13."},
+  {t:"Calendário", e:"Se 1º de março de certo ano caiu em uma segunda-feira, então 31 de março desse mesmo ano caiu em uma",
+   c:"quarta-feira.", o:["terça-feira.","quinta-feira.","segunda-feira.","domingo."],
+   x:"Do dia 1º ao dia 31 passam 30 dias. 30 = 4 × 7 + 2, então são 2 dias a mais depois da segunda-feira: quarta-feira."}
+ ]}
+];
+
+// ---------- embaralhamento determinístico ----------
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const rand = rng(20251207);
+const L = "ABCDE";
+let total = 0;
+BLOCOS.forEach(b=>b.qs.forEach(q=>{
+  const arr=[{s:q.c,ok:true},...q.o.map(s=>({s,ok:false}))];
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  q.alts=arr; q.gab=arr.findIndex(a=>a.ok); q.n=++total;
+}));
+
+// ---------- render ----------
+const prova=document.getElementById("prova");
+const KEY="simuladoTJSP01";
+const store=(()=>{try{localStorage.setItem("_t","1");localStorage.removeItem("_t");return localStorage;}catch(e){const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=v;},removeItem:k=>{delete m[k];}};}})();
+const saved=JSON.parse(store.getItem(KEY)||"{}");
+const resp=saved.resp||{}; let corrigido=!!saved.corrigido; let t0=saved.t0||Date.now();
+
+BLOCOS.forEach(b=>{
+  const h=document.createElement("h2"); h.textContent=b.nome+` (${b.qs.length} questões)`; prova.appendChild(h);
+  if(b.texto){const d=document.createElement("div");d.className="texto";d.innerHTML="<p style='text-indent:0;color:var(--muted);font-size:.9rem'>Leia o texto para responder às questões que se referem a ele.</p>"+b.texto;prova.appendChild(d);}
+  b.qs.forEach(q=>{
+    const d=document.createElement("div"); d.className="q"; d.id="q"+q.n;
+    d.innerHTML=`<div class="tag">Questão ${q.n} · ${q.t}</div><div class="enun">${q.e}</div>`+
+      q.alts.map((a,i)=>`<label data-i="${i}"><input type="radio" name="r${q.n}" value="${i}"><span><b>(${L[i]})</b> ${a.s}</span></label>`).join("")+
+      `<div class="exp"><span class="status"></span> Gabarito: <b>${L[q.gab]}</b>. ${q.x}</div>`;
+    d.querySelectorAll("input").forEach(inp=>{
+      if(resp[q.n]==inp.value) inp.checked=true;
+      inp.addEventListener("change",()=>{resp[q.n]=+inp.value;salvar();prog();});
+    });
+    prova.appendChild(d);
+  });
+});
+
+function salvar(){store.setItem(KEY,JSON.stringify({resp,corrigido,t0}));}
+function prog(){document.getElementById("progresso").firstChild.nodeValue=`${Object.keys(resp).length}/${total} respondidas · ⏱ `;}
+function fmt(ms){const s=Math.floor(ms/1000);return[s/3600,s%3600/60,s%60].map(v=>String(Math.floor(v)).padStart(2,"0")).join(":");}
+let tFinal=saved.tFinal;
+setInterval(()=>{document.getElementById("timer").textContent=fmt((tFinal||Date.now())-t0);},1000);
+
+function corrigir(){
+  corrigido=true; if(!tFinal){tFinal=Date.now();}
+  let rows="",acTot=0,aprovado=true;
+  BLOCOS.forEach(b=>{
+    let ac=0;
+    b.qs.forEach(q=>{
+      const d=document.getElementById("q"+q.n); d.classList.add("done");
+      d.querySelectorAll("input").forEach(i=>i.disabled=true);
+      const r=resp[q.n]; const labs=d.querySelectorAll("label");
+      labs[q.gab].classList.add("correct");
+      const st=d.querySelector(".status");
+      if(r===q.gab){ac++;st.textContent="✔ Acertou.";st.className="status ok";}
+      else{ if(r!==undefined) labs[r].classList.add("wrong"); st.textContent=r===undefined?"— Em branco.":"✘ Errou.";st.className="status bad";}
+    });
+    acTot+=ac;
+    const pct=ac/b.qs.length; let sit="classificatório";
+    if(b.min){const ok=pct>=b.min; if(!ok) aprovado=false; sit=ok?"✔ atingiu o mínimo de 50%":"✘ abaixo do mínimo de 50%";}
+    rows+=`<tr><td>${b.nome}</td><td class="n">${ac}/${b.qs.length}</td><td class="n">${Math.round(pct*100)}%</td><td>${sit}</td></tr>`;
+  });
+  document.getElementById("resTab").innerHTML=`<table><tr><th>Bloco</th><th class="n">Acertos</th><th class="n">%</th><th>Situação</th></tr>${rows}
+    <tr><th>Total</th><th class="n">${acTot}/${total}</th><th class="n">${Math.round(acTot/total*100)}%</th><th>${aprovado?"Passaria na nota de corte dos blocos eliminatórios":"Seria eliminado em um bloco eliminatório"}</th></tr></table>
+    <p style="margin:10px 0 0;color:var(--muted)">Tempo: ${fmt(tFinal-t0)}. Releia os comentários das questões que você errou: a VUNESP repete muito os mesmos “peguinhas” de lei seca.</p>`;
+  document.getElementById("resultado").style.display="block";
+  saved.tFinal=tFinal; store.setItem(KEY,JSON.stringify({resp,corrigido,t0,tFinal}));
+}
+document.getElementById("btnCorrigir").onclick=()=>{
+  const faltam=total-Object.keys(resp).length;
+  if(!corrigido && faltam>0 && !confirm(`Faltam ${faltam} questões. Corrigir mesmo assim?`)) return;
+  corrigir(); document.getElementById("resultado").scrollIntoView({behavior:"smooth"});
+};
+document.getElementById("btnLimpar").onclick=()=>{ if(confirm("Apagar respostas e recomeçar?")){store.removeItem(KEY);location.reload();} };
+prog(); if(corrigido) corrigir();
+</script>
+</body>
+</html>

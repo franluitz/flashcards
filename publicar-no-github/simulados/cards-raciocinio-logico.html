@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cards de Raciocínio Lógico – TJSP (VUNESP)</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--muted:#5b6575;--line:#dde2ea;--accent:#1f4e8c;--ok:#1d7a46;--okbg:#e7f5ec;--bad:#b3261e;--badbg:#fbeaea;--hl:#fff4d6}
+  @media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--ink:#e6e9ee;--muted:#9aa4b2;--line:#2e343e;--accent:#7fb0ff;--ok:#5fd394;--okbg:#18301f;--bad:#ff8a80;--badbg:#3a1c1c;--hl:#3a3320}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 40px}
+  h1{font-size:1.45rem;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 16px}
+  .filtros{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .chip{font:inherit;font-size:.85rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme:dark){.chip.on{color:#14171c}}
+  .linha{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-bottom:8px}
+  .linha label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:300px;padding:22px 24px;cursor:pointer;display:flex;flex-direction:column;user-select:none}
+  .card .cat{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .card .frente{font-size:1.2rem;font-weight:600;margin:14px 0 0;flex:1;display:flex;align-items:center}
+  .card .verso{display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);font-size:1rem}
+  .card.virado .verso{display:block}
+  .card.virado .frente{flex:0;font-size:1.05rem}
+  .card .dica{color:var(--muted);font-size:.82rem;margin-top:12px;text-align:center}
+  .card.virado .dica{display:none}
+  .verso b.r{display:inline-block;background:var(--hl);padding:2px 8px;border-radius:6px;font-size:1.08rem;margin:2px 0 6px}
+  .verso .ex{color:var(--muted);font-size:.93rem;margin-top:8px}
+  .verso table{border-collapse:collapse;margin:6px 0;font-size:.92rem}
+  .verso td,.verso th{border:1px solid var(--line);padding:3px 10px;text-align:center}
+  .acoes{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  button{font:inherit;padding:9px 14px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+  @media (prefers-color-scheme:dark){button{color:#14171c}}
+  button.sec{background:transparent;color:var(--accent)}
+  button.ok{background:var(--ok);border-color:var(--ok)}
+  button.bad{background:var(--bad);border-color:var(--bad)}
+  .grow{flex:1}
+  .barra{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:16px}
+  .barra i{display:block;height:100%;background:var(--ok);width:0}
+  .atalhos{color:var(--muted);font-size:.82rem;margin-top:10px}
+  kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:.8rem;background:var(--card)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Cards de Raciocínio Lógico</h1>
+  <p class="sub">Para fixar negação, equivalência, tabela-verdade, quantificadores e os outros temas que a VUNESP mais cobra no TJSP. Clique no card para ver a resposta e marque se já sabia.</p>
+
+  <div class="filtros" id="filtros"></div>
+  <div class="linha">
+    <span id="pos"></span>
+    <label><input type="checkbox" id="soRevisar"> só os que marquei “Revisar”</label>
+  </div>
+
+  <div class="card" id="card">
+    <div class="cat" id="cat"></div>
+    <div class="frente" id="frente"></div>
+    <div class="verso" id="verso"></div>
+    <div class="dica">clique para ver a resposta</div>
+  </div>
+
+  <div class="acoes">
+    <button class="sec" id="ant">← Anterior</button>
+    <button class="sec" id="emb">Embaralhar</button>
+    <span class="grow"></span>
+    <button class="bad" id="rev">Revisar</button>
+    <button class="ok" id="sei">Já sei</button>
+    <button class="sec" id="prox">Próximo →</button>
+  </div>
+  <div class="barra"><i id="barra"></i></div>
+  <p class="atalhos" id="placar"></p>
+  <p class="atalhos">Atalhos: <kbd>espaço</kbd> vira o card · <kbd>→</kbd> próximo · <kbd>←</kbd> anterior · <kbd>1</kbd> revisar · <kbd>2</kbd> já sei</p>
+</div>
+
+<script>
+const CARDS = [
+ // ---------- Conectivos e tabela-verdade ----------
+ {c:"Tabela-verdade", f:"Quando a conjunção “p e q” (p ∧ q) é verdadeira?",
+  v:"<b class='r'>Só quando p e q são verdadeiras.</b><br>Basta uma falsa para tudo ficar falso.<div class='ex'>“O réu foi citado e intimado.” Se faltou a intimação, a frase é falsa.</div>"},
+ {c:"Tabela-verdade", f:"Quando a disjunção “p ou q” (p ∨ q) é falsa?",
+  v:"<b class='r'>Só quando p e q são falsas.</b><br>Basta uma verdadeira para tudo ficar verdadeiro."},
+ {c:"Tabela-verdade", f:"Quando a condicional “se p, então q” (p → q) é falsa?",
+  v:"<b class='r'>Só no caso V → F.</b><br>Antecedente verdadeiro e consequente falso. Em todos os outros casos ela é verdadeira, inclusive quando o antecedente é falso.<div class='ex'>Macete: “Vera Fischer é falsa” (V → F = F).</div>"},
+ {c:"Tabela-verdade", f:"Quando a bicondicional “p se e somente se q” (p ↔ q) é verdadeira?",
+  v:"<b class='r'>Quando p e q têm o mesmo valor</b> (V e V, ou F e F)."},
+ {c:"Tabela-verdade", f:"Quando a disjunção exclusiva “ou p, ou q” (p ⊻ q) é verdadeira?",
+  v:"<b class='r'>Quando p e q têm valores diferentes.</b><br>É o oposto da bicondicional.<div class='ex'>“Ou o prazo é de 5 dias, ou é de 15 dias”: só um pode ser verdadeiro.</div>"},
+ {c:"Tabela-verdade", f:"Quantas linhas tem a tabela-verdade de uma proposição com n proposições simples?",
+  v:"<b class='r'>2ⁿ linhas.</b><div class='ex'>3 proposições (p, q, r) → 2³ = 8 linhas. 4 proposições → 16 linhas.</div>"},
+ {c:"Tabela-verdade", f:"O que é tautologia, contradição e contingência?",
+  v:"<b class='r'>Tautologia: sempre V. Contradição: sempre F. Contingência: às vezes V, às vezes F.</b><div class='ex'>p ∨ ~p é tautologia. p ∧ ~p é contradição.</div>"},
+ {c:"Tabela-verdade", f:"Tabela-verdade completa dos conectivos (resumo)",
+  v:"<table><tr><th>p</th><th>q</th><th>p∧q</th><th>p∨q</th><th>p→q</th><th>p↔q</th><th>p⊻q</th></tr><tr><td>V</td><td>V</td><td>V</td><td>V</td><td>V</td><td>V</td><td>F</td></tr><tr><td>V</td><td>F</td><td>F</td><td>V</td><td>F</td><td>F</td><td>V</td></tr><tr><td>F</td><td>V</td><td>F</td><td>V</td><td>V</td><td>F</td><td>V</td></tr><tr><td>F</td><td>F</td><td>F</td><td>F</td><td>V</td><td>V</td><td>F</td></tr></table>"},
+
+ // ---------- Negações ----------
+ {c:"Negação", f:"Negação de “p e q” (p ∧ q)",
+  v:"<b class='r'>~p ∨ ~q</b><br>Nega as duas partes e troca “e” por “ou” (Lei de De Morgan).<div class='ex'>“João é escrevente e Maria é juíza” → “João não é escrevente ou Maria não é juíza”.</div>"},
+ {c:"Negação", f:"Negação de “p ou q” (p ∨ q)",
+  v:"<b class='r'>~p ∧ ~q</b><br>Nega as duas partes e troca “ou” por “e” (De Morgan).<div class='ex'>“Chove ou faz frio” → “Não chove e não faz frio”.</div>"},
+ {c:"Negação", f:"Negação de “se p, então q” (p → q)",
+  v:"<b class='r'>p ∧ ~q</b><br>Mantém a primeira, nega a segunda e troca por “e”. Macete: <b>MA-NÉ</b> (MAntém a 1ª, NEga a 2ª).<div class='ex'>“Se estudo, passo” → “Estudo e não passo”.<br>Cuidado: a negação NÃO é outra condicional.</div>"},
+ {c:"Negação", f:"Negação de “p se e somente se q” (p ↔ q)",
+  v:"<b class='r'>p ⊻ q</b> (ou p, ou q)<br>Também: (p ∧ ~q) ∨ (~p ∧ q), ou ainda p ↔ ~q."},
+ {c:"Negação", f:"Negação de “ou p, ou q” (p ⊻ q)",
+  v:"<b class='r'>p ↔ q</b> (p se e somente se q)"},
+ {c:"Negação", f:"Negação de “Se o prazo vence hoje, então certifico e intimo”",
+  v:"<b class='r'>“O prazo vence hoje e (não certifico ou não intimo)”.</b><br>p ∧ ~(q ∧ r) = p ∧ (~q ∨ ~r). Aqui se aplicam duas regras ao mesmo tempo: MA-NÉ e De Morgan."},
+ {c:"Negação", f:"Negação de “Nem João nem Maria foram ao fórum”",
+  v:"<b class='r'>“João foi ao fórum ou Maria foi ao fórum”.</b><br>“Nem p nem q” = ~p ∧ ~q. Negando: p ∨ q."},
+ {c:"Negação", f:"Negação de “x é maior que 10” e de “x ≥ 10”",
+  v:"<b class='r'>“x é menor ou igual a 10” e “x &lt; 10”.</b><br>A negação de “&gt;” é “≤”, não “&lt;”."},
+ {c:"Negação", f:"A dupla negação ~(~p) equivale a quê?",
+  v:"<b class='r'>p</b><div class='ex'>“Não é verdade que o servidor não compareceu” = “O servidor compareceu”.</div>"},
+
+ // ---------- Equivalências ----------
+ {c:"Equivalência", f:"Contrapositiva: a que equivale “se p, então q”?",
+  v:"<b class='r'>~q → ~p</b><br>Inverte a ordem e nega as duas. Macete: <b>volta negando</b>.<div class='ex'>“Se é juiz, então é bacharel” ≡ “Se não é bacharel, então não é juiz”.</div>"},
+ {c:"Equivalência", f:"Condicional em “ou”: a que equivale “se p, então q”?",
+  v:"<b class='r'>~p ∨ q</b><br>Nega a primeira, mantém a segunda e troca por “ou”. Macete: <b>NE-MA-OU</b>.<div class='ex'>“Se não estudo, não passo” ≡ “Estudo ou não passo”.</div>"},
+ {c:"Equivalência", f:"A que equivale “p ou q” (p ∨ q) na forma condicional?",
+  v:"<b class='r'>~p → q</b> (e também ~q → p)<div class='ex'>“Ana é escrevente ou Bruno é oficial” ≡ “Se Ana não é escrevente, então Bruno é oficial”.</div>"},
+ {c:"Equivalência", f:"A recíproca (q → p) e a inversa (~p → ~q) são equivalentes a p → q?",
+  v:"<b class='r'>NÃO.</b><br>Esse é o peguinha clássico. Só a contrapositiva (~q → ~p) e a forma ~p ∨ q são equivalentes.<div class='ex'>“Se chove, molha” NÃO equivale a “Se molha, choveu”.</div>"},
+ {c:"Equivalência", f:"A que equivale “p ↔ q”?",
+  v:"<b class='r'>(p → q) ∧ (q → p)</b><br>Também equivale a ~p ↔ ~q."},
+ {c:"Equivalência", f:"A que equivale “ou p, ou q” (p ⊻ q)?",
+  v:"<b class='r'>~p ↔ q</b>, ou p ↔ ~q, ou ~(p ↔ q)"},
+ {c:"Equivalência", f:"“p somente se q”: como se escreve com conectivo?",
+  v:"<b class='r'>p → q</b><br>O que vem depois de “somente se” é o consequente.<div class='ex'>“Tomo posse somente se for aprovado” = “Se tomo posse, então fui aprovado”.</div>"},
+ {c:"Equivalência", f:"“p se q”: como se escreve com conectivo?",
+  v:"<b class='r'>q → p</b><br>O que vem depois de “se” é o antecedente, mesmo que apareça no fim da frase.<div class='ex'>“Saio cedo se terminar o trabalho” = “Se terminar o trabalho, saio cedo”.</div>"},
+ {c:"Equivalência", f:"Em p → q, quem é condição suficiente e quem é condição necessária?",
+  v:"<b class='r'>p é suficiente para q; q é necessária para p.</b><div class='ex'>“Ser juiz é suficiente para ser bacharel” / “Ser bacharel é necessário para ser juiz” = “Se é juiz, então é bacharel”.</div>"},
+ {c:"Equivalência", f:"Outras formas de escrever “se p, então q”",
+  v:"<b class='r'>“Quando p, q” · “Caso p, q” · “p implica q” · “Todo p é q” · “p somente se q”.</b>"},
+
+ // ---------- Quantificadores ----------
+ {c:"Quantificadores", f:"Negação de “Todo A é B”",
+  v:"<b class='r'>“Algum A não é B”</b> (= “Pelo menos um A não é B” = “Existe A que não é B”).<div class='ex'>“Todos os processos foram despachados” → “Algum processo não foi despachado”.<br>Errado: “Nenhum processo foi despachado” (essa é a contrária).</div>"},
+ {c:"Quantificadores", f:"Negação de “Nenhum A é B”",
+  v:"<b class='r'>“Algum A é B”</b><div class='ex'>“Nenhum servidor faltou” → “Algum servidor faltou”.</div>"},
+ {c:"Quantificadores", f:"Negação de “Algum A é B”",
+  v:"<b class='r'>“Nenhum A é B”</b> (= “Todo A não é B”)."},
+ {c:"Quantificadores", f:"Negação de “Algum A não é B”",
+  v:"<b class='r'>“Todo A é B”</b>"},
+ {c:"Quantificadores", f:"Macete para negar quantificadores",
+  v:"<b class='r'>PEA + NOTA</b><br>A negação de <b>P</b>elo menos um / <b>E</b>xiste / <b>A</b>lgum usa <b>NO</b>nhum (nenhum) ou <b>TO</b>do… <b>N</b>ão. E vice-versa: “todo” vira “algum… não”, e “nenhum” vira “algum”."},
+ {c:"Quantificadores", f:"Como representar “Todo A é B” em diagrama?",
+  v:"<b class='r'>O conjunto A fica inteiro dentro de B (A ⊂ B).</b><br>Daí se conclui que algum B é A (se A não for vazio), mas NÃO que todo B é A."},
+ {c:"Quantificadores", f:"“Nenhum A é B” em diagrama",
+  v:"<b class='r'>A e B são conjuntos disjuntos (sem interseção).</b><br>Equivale a “Nenhum B é A”."},
+ {c:"Quantificadores", f:"“Algum A é B” em diagrama",
+  v:"<b class='r'>Existe interseção entre A e B.</b><br>Equivale a “Algum B é A”. Mas “Algum A não é B” NÃO equivale a “Algum B não é A”."},
+
+ // ---------- Argumentos ----------
+ {c:"Argumentos", f:"Modus ponens: p → q; p. Conclusão?",
+  v:"<b class='r'>q</b> (argumento válido)<div class='ex'>“Se chove, a audiência é adiada. Choveu. Logo, a audiência foi adiada.”</div>"},
+ {c:"Argumentos", f:"Modus tollens: p → q; ~q. Conclusão?",
+  v:"<b class='r'>~p</b> (argumento válido)<div class='ex'>“Se é juiz, é bacharel. Não é bacharel. Logo, não é juiz.”</div>"},
+ {c:"Argumentos", f:"p → q; q. Posso concluir p?",
+  v:"<b class='r'>NÃO.</b> É a falácia de afirmar o consequente.<div class='ex'>“Se chove, a rua molha. A rua está molhada. Logo, choveu” é inválido: alguém pode ter lavado a rua.</div>"},
+ {c:"Argumentos", f:"p → q; ~p. Posso concluir ~q?",
+  v:"<b class='r'>NÃO.</b> É a falácia de negar o antecedente."},
+ {c:"Argumentos", f:"Silogismo disjuntivo: p ∨ q; ~p. Conclusão?",
+  v:"<b class='r'>q</b><div class='ex'>“O processo está no gabinete ou no cartório. Não está no gabinete. Logo, está no cartório.”</div>"},
+ {c:"Argumentos", f:"Silogismo hipotético (encadeamento): p → q; q → r. Conclusão?",
+  v:"<b class='r'>p → r</b>"},
+ {c:"Argumentos", f:"Estratégia para questões “dadas as premissas verdadeiras, conclui-se…”",
+  v:"<b class='r'>Comece pela premissa simples (que não tem conectivo) ou pela conjunção (“e”), porque elas já dão valores certos.</b><br>Depois propague: na condicional, se o consequente é F, o antecedente é F; se o antecedente é V, o consequente é V."},
+
+ // ---------- Verdade / mentira e posicionamento ----------
+ {c:"Lógica de argumentação", f:"Como resolver questões de verdade/mentira (“apenas um diz a verdade”)?",
+  v:"<b class='r'>Teste cada hipótese</b> (“foi A”, “foi B”…) e conte quantas falas ficam verdadeiras. Fica a hipótese que bate com o enunciado.<br>Dica: procure duas falas contraditórias. Uma delas é obrigatoriamente V e a outra F."},
+ {c:"Lógica de argumentação", f:"Como resolver questões de posicionamento e associação?",
+  v:"<b class='r'>Monte uma tabela ou desenho e comece pelas informações fixas</b> (“está na ponta”, “está na posição 3”). Depois use as relativas (“ao lado de”, “à esquerda de”). Use as negativas (“não está…”) para eliminar casos."},
+
+ // ---------- Sequências e calendário ----------
+ {c:"Sequências", f:"Primeiros testes ao ver uma sequência numérica",
+  v:"<b class='r'>1) diferenças entre termos; 2) razão (multiplica/divide); 3) duas sequências intercaladas; 4) diferença das diferenças.</b><div class='ex'>3, 7, 15, 31… → ×2 + 1 → próximo 63.</div>"},
+ {c:"Sequências", f:"Sequência que se repete em ciclo: como achar o 100º termo?",
+  v:"<b class='r'>Divida a posição pelo tamanho do ciclo e use o resto.</b><br>Resto 0 = último elemento do ciclo.<div class='ex'>Ciclo A, B, C, D (tamanho 4): 100 ÷ 4 = 25, resto 0 → D.</div>"},
+ {c:"Sequências", f:"Dia da semana daqui a N dias",
+  v:"<b class='r'>Calcule o resto de N ÷ 7 e avance esse número de dias.</b><div class='ex'>Hoje é segunda; daqui a 30 dias: 30 = 4·7 + 2 → quarta-feira.</div>"},
+
+ // ---------- Contagem e probabilidade ----------
+ {c:"Contagem", f:"Princípio fundamental da contagem",
+  v:"<b class='r'>Etapas sucessivas e independentes: multiplique as possibilidades de cada etapa.</b><div class='ex'>3 camisas e 4 calças → 3 × 4 = 12 combinações de roupa.</div>"},
+ {c:"Contagem", f:"Arranjo ou combinação: como decidir?",
+  v:"<b class='r'>A ordem importa? → Arranjo. Não importa? → Combinação.</b><div class='ex'>Presidente e vice (ordem importa) = arranjo. Comissão de 3 pessoas (ordem não importa) = combinação.</div>"},
+ {c:"Contagem", f:"Fórmula da combinação C(n, p)",
+  v:"<b class='r'>C(n,p) = n! / [p!·(n−p)!]</b><div class='ex'>C(9,3) = 9·8·7 / 3·2·1 = 84.</div>"},
+ {c:"Contagem", f:"Permutação simples e com repetição",
+  v:"<b class='r'>Simples: n!  ·  Com repetição: n! / (a!·b!·…)</b><div class='ex'>Anagramas de ARARA: 5! / (3!·2!) = 10.</div>"},
+ {c:"Contagem", f:"“Pelo menos um”: qual o atalho?",
+  v:"<b class='r'>Total − casos com nenhum.</b><div class='ex'>Comissões de 3 entre 5 escreventes e 4 oficiais, com pelo menos 1 oficial: C(9,3) − C(5,3) = 84 − 10 = 74.</div>"},
+ {c:"Probabilidade", f:"Probabilidade de um evento",
+  v:"<b class='r'>P = casos favoráveis / casos possíveis</b><br>Fica sempre entre 0 e 1. P(não A) = 1 − P(A)."},
+ {c:"Probabilidade", f:"Probabilidade de “A e B” (independentes) e de “A ou B”",
+  v:"<b class='r'>P(A e B) = P(A)·P(B)<br>P(A ou B) = P(A) + P(B) − P(A e B)</b>"},
+ {c:"Conjuntos", f:"União de dois conjuntos: quantos elementos?",
+  v:"<b class='r'>n(A ∪ B) = n(A) + n(B) − n(A ∩ B)</b><div class='ex'>35 estudaram Penal, 28 Civil, 50 estudaram pelo menos uma → ambas = 35 + 28 − 50 = 13.</div>"},
+ {c:"Conjuntos", f:"Três conjuntos: por onde começar o diagrama?",
+  v:"<b class='r'>Pela interseção dos três (centro), depois as interseções duas a duas, e só no fim as partes “só A”, “só B” e “só C”.</b>"}
+];
+
+// ---------- estado ----------
+const store=(()=>{try{localStorage.setItem("_t","1");localStorage.removeItem("_t");return localStorage;}catch(e){const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=v;},removeItem:k=>{delete m[k];}};}})();
+const KEY="cardsRLM";
+const marca=JSON.parse(store.getItem(KEY)||"{}"); // índice -> "sei" | "rev"
+CARDS.forEach((c,i)=>c.i=i);
+const cats=["Todos",...new Set(CARDS.map(c=>c.c))];
+let cat="Todos", lista=[], pos=0;
+
+const $=id=>document.getElementById(id);
+function montarFiltros(){
+  $("filtros").innerHTML=cats.map(c=>`<button class="chip${c===cat?" on":""}" data-c="${c}">${c}</button>`).join("");
+  $("filtros").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{cat=b.dataset.c;montarFiltros();filtrar();});
+}
+function filtrar(){
+  lista=CARDS.filter(c=>(cat==="Todos"||c.c===cat)&&(!$("soRevisar").checked||marca[c.i]==="rev"));
+  pos=0; mostrar();
+}
+function mostrar(){
+  const card=$("card"); card.classList.remove("virado");
+  if(!lista.length){$("cat").textContent="";$("frente").textContent="Nenhum card neste filtro.";$("verso").innerHTML="";$("pos").textContent="0 cards";}
+  else{
+    const c=lista[pos];
+    $("cat").textContent=c.c+(marca[c.i]==="sei"?" · ✔ já sei":marca[c.i]==="rev"?" · ↻ revisar":"");
+    $("frente").textContent=c.f; $("verso").innerHTML=c.v;
+    $("pos").textContent=`Card ${pos+1} de ${lista.length}`;
+  }
+  const sei=Object.values(marca).filter(v=>v==="sei").length, rev=Object.values(marca).filter(v=>v==="rev").length;
+  $("barra").style.width=(sei/CARDS.length*100)+"%";
+  $("placar").textContent=`${sei} de ${CARDS.length} marcados como “já sei” · ${rev} para revisar`;
+}
+function virar(){if(lista.length)$("card").classList.toggle("virado");}
+function ir(d){if(!lista.length)return;pos=(pos+d+lista.length)%lista.length;mostrar();}
+function marcar(v){if(!lista.length)return;marca[lista[pos].i]=v;store.setItem(KEY,JSON.stringify(marca));
+  if($("soRevisar").checked&&v==="sei"){lista.splice(pos,1);if(pos>=lista.length)pos=0;mostrar();}else ir(1);}
+
+$("card").onclick=virar;
+$("prox").onclick=()=>ir(1); $("ant").onclick=()=>ir(-1);
+$("sei").onclick=()=>marcar("sei"); $("rev").onclick=()=>marcar("rev");
+$("emb").onclick=()=>{for(let i=lista.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[lista[i],lista[j]]=[lista[j],lista[i]];}pos=0;mostrar();};
+$("soRevisar").onchange=filtrar;
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT")return;
+  if(e.key===" "){e.preventDefault();virar();}
+  else if(e.key==="ArrowRight")ir(1); else if(e.key==="ArrowLeft")ir(-1);
+  else if(e.key==="1")marcar("rev"); else if(e.key==="2")marcar("sei");
+});
+montarFiltros(); filtrar();
+</script>
+</body>
+</html>
