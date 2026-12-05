@@ -9,7 +9,7 @@
 // IMPORTANTE: sempre que alterar algum arquivo do app (HTML, CSS,
 // JS...), mude a versão abaixo (v2, v3...). Assim o navegador
 // percebe que existe um Service Worker novo e atualiza o cache.
-const CACHE_NAME = "studyplan-v19";
+const CACHE_NAME = "studyplan-v21";
 
 // Arquivos essenciais do app ("app shell") guardados para uso offline
 const arquivos = [
@@ -27,6 +27,7 @@ const arquivos = [
     "./flashcards-portugues-3.js",
     "./flashcards-portugues-4.js",
     "./flashcards-portugues-5.js",
+    "./flashcards-portugues-6.js",
     "./flashcards-normas-tjsp.js",
     "./flashcards-pdfs-tjsp.js",
     "./flashcards-mais-tjsp.js",
@@ -46,6 +47,17 @@ const arquivos = [
     "./questoes-dados-12.js",
     "./questoes-dados-13.js",
     "./questoes-dados-14.js",
+    "./questoes-dados-15.js",
+    "./leitura-lei-seca.html",
+    "./leitura-penal.js",
+    "./leitura-processo-penal.js",
+    "./leitura-processo-civil.js",
+    "./leitura-constitucional.js",
+    "./leitura-estatuto.js",
+    "./leitura-teletrabalho.js",
+    "./leitura-eproc.js",
+    "./leitura-lc1111.js",
+    "./leitura-pcd.js",
     "./simulados/simulado-tjsp-01.html",
     "./simulados/simulado-tjsp-02.html",
     "./simulados/cards-raciocinio-logico.html",

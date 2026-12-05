@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leitura da lei seca – TJ-SP</title>
+<meta name="theme-color" content="#1f4e8c">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--muted:#5b6575;--line:#dde2ea;--accent:#1f4e8c;--ok:#1d7a46;--okbg:#e7f5ec;--hl:#fff1a8;--tag:#e6f0ff;--fire:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--ink:#e6e9ee;--muted:#9aa4b2;--line:#2e343e;--accent:#7fb0ff;--ok:#5fd08f;--okbg:#1b3326;--hl:#5a4b12;--tag:#22324d;--fire:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:800px;margin:0 auto;padding:20px 16px 60px}
+a.voltar{color:var(--accent);text-decoration:none;font-size:14px}
+h1{font-size:24px;margin:8px 0 2px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.barra{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:999px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=search]{flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px}
+.stats{font-size:13px;color:var(--muted);margin-top:8px}
+.prog{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--ok);width:0}
+.secao{margin:26px 0 10px}
+.secao h2{font-size:17px;margin:0;color:var(--accent)}
+.secao p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.nota{background:var(--tag);border-radius:8px;padding:6px 10px;font-size:13px;margin-top:6px}
+.art{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.art.lido{opacity:.72}
+.cab{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.cab h3{margin:0;font-size:16px}
+.cab h3 small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.lidobtn{font-size:12px;white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 10px;cursor:pointer}
+.art.lido .lidobtn{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.fogo{color:var(--fire);font-size:12px;font-weight:600}
+.parte{margin-top:10px;padding-left:10px;border-left:3px solid transparent}
+.parte.caiu{border-left-color:var(--ok)}
+.parte.contexto{opacity:.55}
+.rot{font-weight:700}
+.anos{display:inline-block;background:var(--okbg);color:var(--ok);font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.txt{white-space:pre-line}
+mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+.modo-limpo mark{background:transparent;padding:0}
+.dica{margin-top:10px;background:var(--tag);border-radius:8px;padding:8px 10px;font-size:14px}
+.vazio{text-align:center;color:var(--muted);padding:30px 0}
+.legenda{font-size:13px;color:var(--muted);margin:6px 0 0}
+@media (max-width:600px){.barra{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="voltar" href="index.html">← Voltar ao organizador</a>
+  <h1>📖 Leitura da lei seca</h1>
+  <p class="sub" id="subtitulo"></p>
+
+  <div class="barra">
+    <div class="linha" id="materias"></div>
+    <div class="linha" style="margin-top:8px">
+      <button class="chip" id="soCaiu" type="button">✅ Só o que já caiu na prova</button>
+      <button class="chip" id="soPendentes" type="button">📌 Só os não lidos</button>
+      <button class="chip" id="grifos" type="button">🖍️ Grifos ligados</button>
+      <button class="chip" id="dicas" type="button">💡 Dicas ligadas</button>
+    </div>
+    <div class="linha" style="margin-top:8px">
+      <input type="search" id="busca" placeholder="Buscar artigo ou palavra (ex.: 312, peculato, sexta parte)">
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="prog"><i id="barraProg"></i></div>
+  </div>
+
+  <p class="legenda">Faixa verde e etiqueta com anos = já caiu em prova do TJ-SP (VUNESP). 🔥 = caiu em 5 provas ou mais. Grifos e dicas são do app.</p>
+  <div id="conteudo"></div>
+</div>
+
+<script src="leitura-penal.js"></script>
+<script src="leitura-processo-penal.js"></script>
+<script src="leitura-processo-civil.js"></script>
+<script src="leitura-constitucional.js"></script>
+<script src="leitura-estatuto.js"></script>
+<script src="leitura-teletrabalho.js"></script>
+<script src="leitura-eproc.js"></script>
+<script src="leitura-lc1111.js"></script>
+<script src="leitura-pcd.js"></script>
+<script>
+(function () {
+  const LS = "leitura-lei-seca";
+  const estado = Object.assign({ materia: null, soCaiu: false, soPendentes: false, grifos: true, dicas: true, lidos: {} },
+    JSON.parse(localStorage.getItem(LS) || "{}"));
+  const salvar = () => localStorage.setItem(LS, JSON.stringify(estado));
+  const LEIS = window.LEITURAS || [];
+  if (!estado.materia || !LEIS.some(l => l.id === estado.materia)) estado.materia = LEIS[0] && LEIS[0].id;
+
+  const $ = id => document.getElementById(id);
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmt = s => esc(s).replace(/==(.+?)==/gs, "<mark>$1</mark>");
+  const anosLista = a => !a ? [] : a.split("/").map(x => x.trim()).map(x => x.length === 2 ? "20" + x : x);
+  const rotAnos = a => {
+    const num = a.filter(x => /^\d{4}$/.test(x)), outros = a.filter(x => !/^\d{4}$/.test(x));
+    return [num.length ? "TJ-SP " + num.join(" · ") : "", ...outros].filter(Boolean).join(" · ");
+  };
+  const semAcento =s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+  function chips() {
+    $("materias").innerHTML = LEIS.map(l =>
+      `<button class="chip ${l.id === estado.materia ? "on" : ""}" data-m="${l.id}" type="button">${esc(l.titulo)}</button>`).join("");
+    $("materias").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { estado.materia = b.dataset.m; salvar(); render(); });
+    $("soCaiu").classList.toggle("on", estado.soCaiu);
+    $("soPendentes").classList.toggle("on", estado.soPendentes);
+    $("grifos").classList.toggle("on", estado.grifos);
+    $("dicas").classList.toggle("on", estado.dicas);
+    document.body.classList.toggle("modo-limpo", !estado.grifos);
+  }
+
+  function render() {
+    chips();
+    const lei = LEIS.find(l => l.id === estado.materia);
+    if (!lei) { $("conteudo").innerHTML = '<p class="vazio">Nenhuma lei carregada.</p>'; return; }
+    $("subtitulo").textContent = lei.sub || "";
+    const termo = semAcento($("busca").value.trim());
+    let total = 0, lidos = 0, caiu = 0, mostrados = 0;
+    let html = "";
+
+    lei.secoes.forEach(sec => {
+      let bloco = "";
+      sec.arts.forEach(a => {
+        const chave = lei.id + ":" + a.n;
+        const foiLido = !!estado.lidos[chave];
+        const anosArt = new Set();
+        a.partes.forEach(p => anosLista(p[2]).forEach(y => anosArt.add(y)));
+        const cobrado = anosArt.size > 0;
+        total++; if (foiLido) lidos++; if (cobrado) caiu++;
+
+        if (estado.soCaiu && !cobrado) return;
+        if (estado.soPendentes && foiLido) return;
+        if (termo) {
+          const alvo = semAcento(["art " + a.n, a.n, a.nome, a.dica || "", ...a.partes.map(p => p[0] + " " + p[1])].join(" "));
+          if (!alvo.includes(termo)) return;
+        }
+        mostrados++;
+
+        const partes = a.partes.map((p, i) => {
+          const anos = anosLista(p[2]);
+          const caiuP = anos.length > 0;
+          if (estado.soCaiu && !caiuP && !(i === 0)) return "";
+          const rot = p[0] === "caput" ? `Art. ${a.n}` : p[0];
+          const cls = caiuP ? "caiu" : (estado.soCaiu ? "contexto" : "");
+          const etiqueta = caiuP ? `<span class="anos">${esc(rotAnos(anos))}</span>` : "";
+          return `<div class="parte ${cls}"><span class="rot">${esc(rot)}</span>${etiqueta} – <span class="txt">${fmt(p[1])}</span></div>`;
+        }).join("");
+
+        const fogo = anosArt.size >= 5 ? `<span class="fogo">🔥 caiu em ${anosArt.size} provas</span>` : "";
+        const dica = estado.dicas && a.dica ? `<div class="dica">💡 ${esc(a.dica)}</div>` : "";
+        bloco += `<article class="art ${foiLido ? "lido" : ""}" id="art-${esc(a.n)}">
+          <div class="cab"><h3>Art. ${esc(a.n)} ${fogo}<small>${esc(a.nome)}</small></h3>
+          <button class="lidobtn" data-k="${esc(chave)}" type="button">${foiLido ? "✔ Lido" : "Marcar como lido"}</button></div>
+          ${partes}${dica}</article>`;
+      });
+      if (bloco) {
+        const nota = sec.nota ? `<div class="nota">${esc(sec.nota)}${sec.notaAnos ? ` <span class="anos">${esc(rotAnos(anosLista(sec.notaAnos)))}</span>` : ""}</div>` : "";
+        html += `<div class="secao"><h2>${esc(sec.titulo)}</h2>${sec.sub ? `<p>${esc(sec.sub)}</p>` : ""}${nota}</div>${bloco}`;
+      }
+    });
+
+    const vazio = estado.soCaiu && caiu === 0
+      ? "Esta norma ainda não tem questões do TJ-SP mapeadas. Desligue o filtro ✅ e leia tudo."
+      : "Nada encontrado com esses filtros.";
+    $("conteudo").innerHTML = html || `<p class="vazio">${vazio}</p>`;
+    $("stats").textContent = `${lei.titulo}: ${total} artigos · ${caiu} já caíram na prova · ${lidos} lidos · mostrando ${mostrados}`;
+    $("barraProg").style.width = total ? (100 * lidos / total) + "%" : "0";
+    $("conteudo").querySelectorAll(".lidobtn").forEach(b => b.onclick = () => {
+      const k = b.dataset.k;
+      if (estado.lidos[k]) delete estado.lidos[k]; else estado.lidos[k] = Date.now();
+      salvar(); render();
+    });
+  }
+
+  $("soCaiu").onclick = () => { estado.soCaiu = !estado.soCaiu; salvar(); render(); };
+  $("soPendentes").onclick = () => { estado.soPendentes = !estado.soPendentes; salvar(); render(); };
+  $("grifos").onclick = () => { estado.grifos = !estado.grifos; salvar(); render(); };
+  $("dicas").onclick = () => { estado.dicas = !estado.dicas; salvar(); render(); };
+  $("busca").oninput = render;
+  render();
+})();
+</script>
+</body>
+</html>
