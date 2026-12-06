@@ -29,7 +29,7 @@
     // [expressão, tema] na ordem de prioridade; a ordem da lista também é a ordem dos chips
     const PALAVRAS = {
         "Língua Portuguesa": [
-            [/^(?!.*(regência|concord|crase)).*(verb|modo|tempo|particíp)/i, "Verbos: modos, tempos e vozes"],
+            [/^(?!.*(regência|concord|crase|conjun|pontua|vírgula|coloca|advérb|preposi|classe|ortograf|sinôn|figura)).*(verb|modo|tempo|particíp)/i, "Verbos: modos, tempos e vozes"],
             [/coloca|mesóclise|próclise|ênclise/i, "Colocação pronominal"],
             [/pronome|este\/esse|anáfora|coes|referência/i, "Pronomes e coesão"],
             [/advérb|meio\/bastante/i, "Advérbio"],
