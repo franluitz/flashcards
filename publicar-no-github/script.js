@@ -15,9 +15,19 @@
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
         navigator.serviceWorker.register("./service-worker.js")
-            .then(registro => console.log("Service Worker registrado:", registro.scope))
+            .then(registro => { console.log("Service Worker registrado:", registro.scope); registro.update(); })
             .catch(erro => console.error("Falha ao registrar o Service Worker:", erro));
     });
+    // Quando uma versão nova do app assume, recarrega a página uma vez
+    // para mostrar o conteúdo novo (sem precisar fechar e abrir de novo).
+    if (navigator.serviceWorker.controller) {
+        let recarregou = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (recarregou) return;
+            recarregou = true;
+            location.reload();
+        });
+    }
 }
 
 
@@ -222,7 +232,15 @@ const LINKS_TAREFAS = {
     "Revisar os erros do Simulado 01": "simulados/simulado-tjsp-01.html",
     "Fazer o Simulado 02 – nível difícil (57 questões, ~3h45)": "simulados/simulado-tjsp-02.html",
     "Revisar os erros do Simulado 02": "simulados/simulado-tjsp-02.html",
-    "Questões de nível difícil no app (botão 🔥)": "flashcards.html"
+    "Questões de nível difícil no app (botão 🔥)": "flashcards.html",
+    // Direito Penal: abre a leitura da lei seca com grifos e anos de prova
+    "CP – Crimes contra a fé pública (arts. 293 a 305)": "leitura-lei-seca.html",
+    "CP – Falsidades específicas (arts. 307 e 308)": "leitura-lei-seca.html",
+    "CP – Fraudes em certames de interesse público (art. 311-A)": "leitura-lei-seca.html",
+    "CP – Crimes de funcionário público contra a administração (arts. 312 a 317)": "leitura-lei-seca.html",
+    "CP – Crimes de funcionário público contra a administração (arts. 319 a 333)": "leitura-lei-seca.html",
+    "CP – Desobediência e desacato (arts. 336 e 337)": "leitura-lei-seca.html",
+    "CP – Crimes contra a administração da justiça (arts. 339 a 347, 357 e 359)": "leitura-lei-seca.html"
 };
 
 

@@ -277,7 +277,7 @@ body::before {
 .aba { font-size: 13px; padding: 9px 4px; }
 .chips-quebra { flex-wrap: wrap; overflow: visible; }
 .q-intro { font-size: 13px; color: var(--suave); margin-bottom: 4px; }
-.q-enunciado { margin-top: 12px; font-size: 16px; font-weight: 600; line-height: 1.45; }
+.q-enunciado { margin-top: 12px; font-size: 16px; font-weight: 600; line-height: 1.45; white-space: pre-line; }
 .q-alternativas { display: grid; gap: 8px; margin-top: 16px; }
 .q-alt { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; font: inherit; font-size: 15px; color: var(--texto); background: var(--fundo); border: 2px solid var(--borda); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
 .q-alt:not(:disabled):hover { border-color: var(--azul); }

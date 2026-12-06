@@ -85,6 +85,15 @@ mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
 <script src="leitura-regimento.js"></script>
 <script src="leitura-normas.js"></script>
 <script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./service-worker.js").then(r => r.update()).catch(() => {});
+  if (navigator.serviceWorker.controller) {
+    let recarregou = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (!recarregou) { recarregou = true; location.reload(); } });
+  }
+}
+</script>
+<script>
 (function () {
   const LS = "leitura-lei-seca";
   const estado = Object.assign({ materia: null, soCaiu: false, soPendentes: false, grifos: true, dicas: true, lidos: {} },
