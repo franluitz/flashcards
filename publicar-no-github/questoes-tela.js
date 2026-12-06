@@ -16,10 +16,24 @@
     try { prog = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) {}
     const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(prog)); } catch (e) {} };
 
+    const TODOS = "Todos os temas";
     let materia = "Todas as matérias";
+    let tema = TODOS;
     let sessao = null;
     const MATERIAS = ["Todas as matérias", ...new Set(QUESTOES.map(q => q.d))];
     const daMateria = m => m === "Todas as matérias" ? QUESTOES : QUESTOES.filter(q => q.d === m);
+    // temas da matéria escolhida, na ordem da lei / do conteúdo (q.tema vem de questoes-temas.js)
+    function temasDe(m) {
+        const mapa = new Map();
+        daMateria(m).forEach(q => {
+            if (!q.tema) return;
+            const t = mapa.get(q.tema) || { nome: q.tema, ord: q.temaOrd ?? 0, n: 0 };
+            t.n++;
+            mapa.set(q.tema, t);
+        });
+        return [...mapa.values()].sort((a, b) => a.ord - b.ord || a.nome.localeCompare(b.nome));
+    }
+    const daSelecao = () => daMateria(materia).filter(q => tema === TODOS || q.tema === tema);
 
     function el(tag, classe, texto) {
         const e = document.createElement(tag);
@@ -52,12 +66,30 @@
         MATERIAS.forEach(m => {
             const b = el("button", "chip" + (m === materia ? " ativa" : ""), `${ICONE(m)} ${m} (${daMateria(m).length})`);
             b.type = "button";
-            b.addEventListener("click", () => { materia = m; inicio(); });
+            b.addEventListener("click", () => { if (m !== materia) tema = TODOS; materia = m; inicio(); });
             chips.appendChild(b);
         });
         tela.appendChild(chips);
 
-        tela.appendChild(el("h2", "titulo-secao", "2. Quantas questões?"));
+        // escolha do tema (só quando há uma matéria escolhida com mais de um tema)
+        const temas = materia === "Todas as matérias" ? [] : temasDe(materia);
+        if (!temas.some(t => t.nome === tema)) tema = TODOS;
+        let passo = 2;
+        if (temas.length > 1) {
+            tela.appendChild(el("h2", "titulo-secao", `${passo++}. Escolha o tema`));
+            const chipsT = el("div", "chips chips-quebra");
+            [{ nome: TODOS, n: daMateria(materia).length }, ...temas].forEach(t => {
+                const feitas = daMateria(materia).filter(q => (t.nome === TODOS || q.tema === t.nome) && prog[q.id]).length;
+                const b = el("button", "chip" + (t.nome === tema ? " ativa" : ""), `${t.nome === TODOS ? "🗂️ " : ""}${t.nome} (${feitas ? feitas + "/" : ""}${t.n})`);
+                b.type = "button";
+                b.title = feitas ? `${feitas} de ${t.n} já feitas` : `${t.n} questões`;
+                b.addEventListener("click", () => { tema = t.nome; inicio(); });
+                chipsT.appendChild(b);
+            });
+            tela.appendChild(chipsT);
+        }
+
+        tela.appendChild(el("h2", "titulo-secao", `${passo++}. Quantas questões?`));
         const tamanhos = el("div", "chips chips-quebra tamanho-sessao");
         [10, 20, 30, 50, 100, 0].forEach(n => {
             const b = el("button", "chip" + (n === TAM ? " ativa" : ""), n === 0 ? "♾️ Sem limite" : n + " questões");
@@ -71,8 +103,8 @@
         });
         tela.appendChild(tamanhos);
 
-        tela.appendChild(el("h2", "titulo-secao", "3. Comece"));
-        const base = daMateria(materia);
+        tela.appendChild(el("h2", "titulo-secao", `${passo}. Comece`));
+        const base = daSelecao();
         const qtd = TAM > 0 ? Math.min(TAM, base.length) : base.length;
         const b1 = el("button", "botao grande", `▶ Fazer ${qtd} questões`);
         b1.type = "button";
@@ -147,6 +179,7 @@
 
         const card = el("article", "cartao");
         card.appendChild(el("span", "etiqueta", `${ICONE(q.d)} ${q.d}`));
+        if (q.tema) card.appendChild(el("span", "etiqueta q-tema", `🏷️ ${q.tema}`));
         if (q.tj) card.appendChild(el("span", "etiqueta q-tj", "⭐ Já caiu no TJ-SP"));
         if (q.dificil) card.appendChild(el("span", "etiqueta q-dificil", "🔥 Nível difícil"));
         if (q.texto) {
