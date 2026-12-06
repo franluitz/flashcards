@@ -6,7 +6,16 @@
 
 // Registra o mesmo Service Worker do app (funciona offline)
 if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js").then(r => r.update()).catch(() => {});
+    // Quando uma versão nova do app assume, recarrega a página uma vez
+    if (navigator.serviceWorker.controller) {
+        let recarregou = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (recarregou) return;
+            recarregou = true;
+            location.reload();
+        });
+    }
 }
 
 const TAMANHO_SESSAO = 20;
@@ -89,7 +98,8 @@ const TEMAS_PT = [
     "Classes de palavras", "Colocação pronominal", "Sinônimos e antônimos",
     "Sentido próprio e figurado", "Significação de palavras e expressões", "Pontuação",
     "Regência verbal e nominal", "Crase", "Concordância verbal e nominal",
-    "Interpretação de texto", "Ortografia e acentuação"
+    "Interpretação de texto", "Ortografia e acentuação",
+    "Coesão textual", "Vozes verbais e funções do “se”"
 ];
 const TEMA_POR_PREFIXO = {
     "pt-crase": "Crase", "pt-cv": "Concordância verbal e nominal", "pt-cn": "Concordância verbal e nominal",

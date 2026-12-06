@@ -9,7 +9,7 @@
 // IMPORTANTE: sempre que alterar algum arquivo do app (HTML, CSS,
 // JS...), mude a versão abaixo (v2, v3...). Assim o navegador
 // percebe que existe um Service Worker novo e atualiza o cache.
-const CACHE_NAME = "studyplan-v28";
+const CACHE_NAME = "studyplan-v29";
 
 // Arquivos essenciais do app ("app shell") guardados para uso offline
 const arquivos = [
@@ -91,7 +91,11 @@ self.addEventListener("install", event => {
         caches.open(CACHE_NAME)
             // cache: "reload" ignora cópias antigas do navegador e busca
             // sempre a versão nova no servidor
-            .then(cache => cache.addAll(arquivos.map(url => new Request(url, { cache: "reload" }))))
+            // cada arquivo é guardado separadamente: se um faltar no servidor,
+            // os outros entram no cache e a atualização não trava
+            .then(cache => Promise.all(arquivos.map(url =>
+                cache.add(new Request(url, { cache: "reload" })).catch(() => {})
+            )))
     );
 
     // Ativa a nova versão sem esperar outras abas fecharem
