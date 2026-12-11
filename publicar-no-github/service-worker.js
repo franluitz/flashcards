@@ -9,7 +9,7 @@
 // IMPORTANTE: sempre que alterar algum arquivo do app (HTML, CSS,
 // JS...), mude a versão abaixo (v2, v3...). Assim o navegador
 // percebe que existe um Service Worker novo e atualiza o cache.
-const CACHE_NAME = "studyplan-v29";
+const CACHE_NAME = "studyplan-v31";
 
 // Arquivos essenciais do app ("app shell") guardados para uso offline
 const arquivos = [
@@ -28,6 +28,7 @@ const arquivos = [
     "./flashcards-portugues-4.js",
     "./flashcards-portugues-5.js",
     "./flashcards-portugues-6.js",
+    "./flashcards-portugues-7.js",
     "./flashcards-normas-tjsp.js",
     "./flashcards-pdfs-tjsp.js",
     "./flashcards-mais-tjsp.js",
@@ -118,10 +119,11 @@ self.addEventListener("activate", event => {
 });
 
 
-// 3. REQUISIÇÕES: estratégia "Cache First" (primeiro o cache)
-//    - Se o arquivo está no cache, responde na hora (rápido e offline).
-//    - Se não está, busca na internet e guarda uma cópia no cache.
-//    - Se estiver offline e for a abertura de uma página, entrega o index.html.
+// 3. REQUISIÇÕES: estratégia "Network First" (primeiro a internet)
+//    - Com internet: busca sempre a versão do site (assim o app nunca fica
+//      preso numa versão antiga) e atualiza a cópia do cache.
+//    - Sem internet: usa a cópia do cache.
+//    - Offline e sem cópia de uma página: entrega o index.html.
 self.addEventListener("fetch", event => {
 
     // Trata apenas requisições GET do mesmo endereço do app
@@ -133,27 +135,21 @@ self.addEventListener("fetch", event => {
     }
 
     event.respondWith(
-        caches.match(event.request).then(respostaCache => {
-            if (respostaCache) {
-                return respostaCache;
-            }
-
-            return fetch(event.request)
-                .then(respostaRede => {
-                    // Guarda uma cópia para a próxima vez (clone, pois a
-                    // resposta só pode ser lida uma vez)
-                    if (respostaRede.ok) {
-                        const copia = respostaRede.clone();
-                        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copia));
-                    }
-                    return respostaRede;
+        // cache: "no-cache" faz o navegador conferir com o servidor em vez de
+        // usar uma cópia guardada por ele mesmo
+        fetch(event.request, { cache: "no-cache" })
+            .then(respostaRede => {
+                if (respostaRede.ok) {
+                    const copia = respostaRede.clone();
+                    caches.open(CACHE_NAME).then(cache => cache.put(event.request, copia));
+                }
+                return respostaRede;
+            })
+            .catch(() =>
+                caches.match(event.request, { ignoreSearch: true }).then(respostaCache => {
+                    if (respostaCache) return respostaCache;
+                    if (event.request.mode === "navigate") return caches.match("./index.html");
                 })
-                .catch(() => {
-                    // Sem internet e sem cache: se for navegação, abre o app
-                    if (event.request.mode === "navigate") {
-                        return caches.match("./index.html");
-                    }
-                });
-        })
+            )
     );
 });
