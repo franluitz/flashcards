@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tabela de prazos – TJ-SP</title>
+<meta name="theme-color" content="#1f4e8c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--muted:#5b6575;--line:#dde2ea;--accent:#1f4e8c;--tag:#e6f0ff;--fire:#b3261e;--zebra:#f9fafc}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--ink:#e6e9ee;--muted:#9aa4b2;--line:#2e343e;--accent:#7fb0ff;--tag:#22324d;--fire:#ff8a80;--zebra:#21262e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+a.voltar{color:var(--accent);text-decoration:none;font-size:14px}
+h1{font-size:24px;margin:8px 0 2px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.barra{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:10px}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:999px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=search]{flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;margin-top:8px}
+label.so{font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:8px}
+.bloco{margin:22px 0 8px}
+.bloco h2{font-size:17px;margin:0 0 6px;color:var(--accent)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--tag);font-size:13px}
+tr:nth-child(even) td{background:var(--zebra)}
+td.p{font-weight:700;white-space:nowrap}
+td.a{color:var(--muted);white-space:nowrap;font-size:13px}
+.fogo{color:var(--fire)}
+.dica{background:var(--tag);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+.vazio{color:var(--muted);padding:20px 0}
+@media (max-width:560px){td.a{white-space:normal}th:nth-child(3),td.a{width:70px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="voltar" href="index.html">← Voltar ao planner</a>
+<h1>⏱️ Tabela de prazos</h1>
+<p class="sub">Prazos das matérias do edital do Escrevente, conferidos com a lei seca do app. 🔥 = os que mais caem na VUNESP.</p>
+<div class="dica">💡 <b>Pegadinhas clássicas:</b> CPC conta em <b>dias úteis</b> (art. 219); CPP conta em <b>dias corridos</b>, excluindo o dia do começo (art. 798). Recurso no CPC é <b>15 dias</b>, mas embargos de declaração são <b>5</b>. No CPP, a apelação é <b>5 dias</b>.</div>
+
+<div class="barra">
+  <div class="linha" id="chips"></div>
+  <div class="linha">
+    <input type="search" id="busca" placeholder="Buscar prazo (ex.: contestação, posse, 30 dias)">
+    <label class="so"><input type="checkbox" id="so"> só 🔥</label>
+  </div>
+</div>
+<div id="lista"></div>
+</div>
+
+<script>
+// [matéria, o quê, prazo, artigo, 🔥]
+const P = [
+// ---------- PROCESSO CIVIL ----------
+["Processo Civil","Prazo para a parte quando a lei e o juiz forem omissos","5 dias","CPC 218 §3º",1],
+["Processo Civil","Intimação só obriga comparecimento após","48 horas","CPC 218 §2º",0],
+["Processo Civil","Atos processuais (horário)","6h às 20h, dias úteis","CPC 212",1],
+["Processo Civil","Ato eletrônico: até","24h do último dia","CPC 213",1],
+["Processo Civil","Juiz: despachos / decisões interlocutórias / sentenças","5 / 10 / 30 dias","CPC 226",1],
+["Processo Civil","Serventuário: remeter autos conclusos / executar atos","1 dia / 5 dias","CPC 228",1],
+["Processo Civil","Prorrogação em comarca de difícil transporte","até 2 meses","CPC 222",0],
+["Processo Civil","Arguir impedimento ou suspeição (do conhecimento do fato)","15 dias","CPC 146",1],
+["Processo Civil","Servidor prestar informações sobre ordem cronológica","2 dias","CPC 153",0],
+["Processo Civil","Citação efetivada a partir da propositura","até 45 dias","CPC 238 p.ú.",0],
+["Processo Civil","Autor viabilizar a citação","10 dias","CPC 240 §2º",0],
+["Processo Civil","Não se cita parente no dia do falecimento e nos","7 dias seguintes","CPC 244 II",1],
+["Processo Civil","Citação eletrônica: envio / confirmação de recebimento","2 dias úteis / 3 dias úteis","CPC 246",1],
+["Processo Civil","Prazo do edital de citação","20 a 60 dias","CPC 257 III",1],
+["Processo Civil","Emenda da petição inicial","15 dias","CPC 321",1],
+["Processo Civil","Juízo de retratação na apelação contra indeferimento da inicial / improcedência liminar","5 dias","CPC 331 e 332",0],
+["Processo Civil","Audiência de conciliação: antecedência mínima / citação do réu","30 dias / 20 dias","CPC 334",1],
+["Processo Civil","Réu manifestar desinteresse na autocomposição","10 dias antes da audiência","CPC 334 §5º",0],
+["Processo Civil","Contestação","15 dias","CPC 335",1],
+["Processo Civil","Resposta à reconvenção","15 dias","CPC 343 §1º",0],
+["Processo Civil","Abandono da causa pelo autor (extinção)","mais de 30 dias","CPC 485 III",1],
+["Processo Civil","Tutela antecipada antecedente: aditar a inicial","15 dias","CPC 303 §1º I",0],
+["Processo Civil","Ação para rever a tutela estabilizada","2 anos","CPC 304 §5º",1],
+["Processo Civil","Cautelar antecedente: contestação / pedido principal","5 dias / 30 dias","CPC 306 e 308",1],
+["Processo Civil","Cumprimento de sentença: pagar quantia certa","15 dias","CPC 523",1],
+["Processo Civil","Recursos em geral (interpor e responder)","15 dias","CPC 1.003 §5º",1],
+["Processo Civil","Embargos de declaração","5 dias","CPC 1.023",1],
+["Processo Civil","Complementar o preparo","5 dias","CPC 1.007",0],
+["Processo Civil","Representação contra juiz que excede prazo: justificativa","15 dias","CPC 235",0],
+["Processo Civil","Juizado Cível: recurso inominado / embargos de declaração","10 dias / 5 dias","Lei 9.099 42 e 49",1],
+["Processo Civil","Juizado da Fazenda: audiência de conciliação (antecedência)","30 dias","Lei 12.153 7º",0],
+["Processo Civil","Juizado da Fazenda: pagamento de RPV","até 60 dias","Lei 12.153 13",1],
+["Processo Civil","Juizado da Fazenda: laudo técnico","até 5 dias antes da audiência","Lei 12.153 10",0],
+// ---------- PROCESSO PENAL ----------
+["Processo Penal","Citação por edital (réu não encontrado)","15 dias","CPP 361",1],
+["Processo Penal","Resposta à acusação (comum e júri)","10 dias","CPP 396 e 406",1],
+["Processo Penal","Defensor nomeado oferecer a resposta","10 dias","CPP 396-A §2º",0],
+["Processo Penal","Audiência de instrução: ordinário / sumário","60 dias / 30 dias","CPP 400 e 531",1],
+["Processo Penal","Memoriais (caso complexo) / sentença após memoriais","5 dias sucessivos / 10 dias","CPP 403 §3º",1],
+["Processo Penal","Procedimento ordinário × sumário (pena máxima)","≥ 4 anos × < 4 anos","CPP 394",1],
+["Processo Penal","Menor potencial ofensivo (pena máxima)","até 2 anos","Lei 9.099 61",1],
+["Processo Penal","Júri: rol de testemunhas para o plenário","5 dias","CPP 422",0],
+["Processo Penal","Desaforamento por excesso de serviço (sem julgamento após pronúncia)","6 meses","CPP 428",1],
+["Processo Penal","Documento novo no plenário: antecedência","3 dias úteis","CPP 479",1],
+["Processo Penal","Jurado excluído da lista se serviu nos últimos","12 meses","CPP 426 §4º",0],
+["Processo Penal","Apelação","5 dias","CPP 593",1],
+["Processo Penal","Razões da apelação","8 dias","CPP 600",1],
+["Processo Penal","Recurso em sentido estrito","5 dias","CPP 586",1],
+["Processo Penal","Embargos infringentes e de nulidade","10 dias","CPP 609 p.ú.",1],
+["Processo Penal","Embargos de declaração","2 dias","CPP 619",1],
+["Processo Penal","Juiz decidir o habeas corpus","24 horas","CPP 660",0],
+["Processo Penal","Juizado Criminal: apelação","10 dias","Lei 9.099 82 §1º",1],
+// ---------- ESTATUTO DOS SERVIDORES ----------
+["Estatuto (Lei 10.261)","Posse (da publicação) / prorrogação","30 dias + 30","Art. 52",1],
+["Estatuto (Lei 10.261)","Entrar em exercício (da posse) / prorrogação","30 dias + 30","Art. 60",1],
+["Estatuto (Lei 10.261)","Período de trânsito (mudança de sede)","até 8 dias","Art. 61",0],
+["Estatuto (Lei 10.261)","Faltas abonadas: casamento / luto cônjuge, pais, filhos, irmãos","até 8 dias","Art. 78",1],
+["Estatuto (Lei 10.261)","Luto de avós, netos, sogros, padrasto/madrasta","até 2 dias","Art. 78 IV",1],
+["Estatuto (Lei 10.261)","Licença-paternidade","5 dias","Art. 78 XVI",0],
+["Estatuto (Lei 10.261)","Reversão: idade máxima","58 anos","Art. 35 §2º",0],
+["Estatuto (Lei 10.261)","Readmissão do demitido: depois de","5 anos","Art. 39",0],
+["Estatuto (Lei 10.261)","Requerer, pedir reconsideração e recorrer","30 dias","Art. 240",1],
+["Estatuto (Lei 10.261)","Suspensão: máximo","90 dias","Art. 254",1],
+["Estatuto (Lei 10.261)","Inassiduidade (demissão)","+15 dias seguidos ou +20 úteis intercalados em 1 ano","Art. 256 §1º",1],
+["Estatuto (Lei 10.261)","Prescrição: repreensão, suspensão, multa / demissão, cassação","2 anos / 5 anos","Art. 261",1],
+["Estatuto (Lei 10.261)","Apuração preliminar","30 dias","Art. 265",0],
+["Estatuto (Lei 10.261)","Afastamento preventivo","até 180 dias + 1 prorrogação igual","Art. 266",1],
+["Estatuto (Lei 10.261)","Sindicância: conclusão","60 dias","Art. 272",1],
+["Estatuto (Lei 10.261)","Processo administrativo: instaurar / concluir","8 dias / 90 dias da citação","Art. 277",1],
+["Estatuto (Lei 10.261)","Citação: pessoal / por edital (antes do interrogatório)","2 dias / 10 dias","Art. 278",1],
+["Estatuto (Lei 10.261)","Requerer provas após o interrogatório","3 dias","Art. 283",0],
+["Estatuto (Lei 10.261)","Alegações finais / relatório","7 dias / 10 dias","Art. 292 e 293",1],
+["Estatuto (Lei 10.261)","Julgamento do processo administrativo","20 dias","Art. 295",1],
+["Estatuto (Lei 10.261)","Recurso / autoridade reconsiderar","30 dias / 10 dias","Art. 312",1],
+["Estatuto (Lei 10.261)","Reconsideração de decisão do Governador (única instância)","30 dias","Art. 313",0],
+["Estatuto (Lei 10.261)","TAC: exige mais de 5 anos no cargo, sem punição em 5 anos, sem TAC em 3 anos; duração","1 a 2 anos","Art. 267-F e 267-I",1],
+["Estatuto (Lei 10.261)","Suspensão condicional da sindicância","1 a 2 anos","Art. 267-N",0],
+// ---------- NORMAS DA CORREGEDORIA ----------
+["Normas da Corregedoria","Ata da correição ordinária / extraordinária ou visita: envio","até 60 dias / até 15 dias","NSCGJ 6º",0],
+["Normas da Corregedoria","Visita correcional ao assumir a corregedoria permanente","até 30 dias","NSCGJ 9º",0],
+["Normas da Corregedoria","Autuação da inicial ou denúncia","24 horas","NSCGJ 87",1],
+["Normas da Corregedoria","Conclusão / execução dos atos pelo cartório","1 dia / 5 dias","NSCGJ 97",1],
+["Normas da Corregedoria","Processo parado aguardando diligência: reiterar após","30 dias","NSCGJ 99",1],
+["Normas da Corregedoria","Certidões / certidão de objeto e pé","5 dias / 5 dias úteis","NSCGJ 104",1],
+["Normas da Corregedoria","Publicação no DJE após devolução dos autos","até 3 dias","NSCGJ 132",0],
+["Normas da Corregedoria","Conferir pauta de audiências: antecedência","10 dias","NSCGJ 143",0],
+["Normas da Corregedoria","Carga de processo findo por advogado sem procuração","10 dias","NSCGJ 161",1],
+["Normas da Corregedoria","Carga rápida durante prazo comum","2 a 6 horas","NSCGJ 164",1],
+["Normas da Corregedoria","Advogado intimado não devolve autos: perde vista e paga multa após","3 dias","NSCGJ 167",1],
+["Normas da Corregedoria","Retirar documentos desentranhados","5 dias","NSCGJ 172",0],
+["Normas da Corregedoria","Autos ficam no cartório antes do arquivo","30 dias","NSCGJ 176",0],
+["Normas da Corregedoria","Custas de desarquivamento / reiterar requisição","5 dias / 10 dias úteis","NSCGJ 188",0],
+["Normas da Corregedoria","Livros físicos: inutilizar após último registro","2 anos","NSCGJ 74",0],
+["Normas da Corregedoria","Peticionamento eletrônico tempestivo até","24h do último dia (Brasília)","NSCGJ 1.197",1],
+["Normas da Corregedoria","Indisponibilidade severa do sistema","mais de 3 horas","NSCGJ 1.205-A",0],
+["Normas da Corregedoria","Senha de acesso à íntegra dos autos: validade","24 horas","NSCGJ 1.226",0],
+["Normas da Corregedoria","Consulta de intimação pelo portal (senão, intimado)","10 dias corridos","NSCGJ 1.248-A",1],
+["Normas da Corregedoria","Papéis digitalizados guardados no cartório","45 dias","NSCGJ 1.258",1],
+// ---------- TELETRABALHO (Res. 850) ----------
+["Teletrabalho (Res. 850)","Vedado se houve penalidade disciplinar nos","2 anos anteriores","Art. 11 II",1],
+["Teletrabalho (Res. 850)","Vedado se desligado do teletrabalho ou removido nos","últimos 6 meses","Art. 11 III e IV",1],
+["Teletrabalho (Res. 850)","Comunicar participação à SGP","10 dias úteis","Art. 10",1],
+["Teletrabalho (Res. 850)","Esclarecer denúncia de descumprimento","2 dias úteis","Art. 13",0],
+["Teletrabalho (Res. 850)","Retorno ao presencial após desligamento","até 5 dias úteis","Art. 19",1],
+["Teletrabalho (Res. 850)","Magistrados: comparecimento mínimo ao fórum (entrância intermediária com +3 varas / demais casos)","3 / 4 dias úteis por semana","Art. 24",0],
+["Teletrabalho (Res. 850)","E-mail funcional do magistrado: presume-se lido","1º dia útil seguinte","Res. 850 (magistrados)",0],
+// ---------- eproc (Res. 963) ----------
+["eproc (Res. 963)","Ato tempestivo: transmitido até","24h do último dia (Brasília)","Res. 963",1],
+["eproc (Res. 963)","Gestor cortar acesso de usuário desligado","24 horas","Res. 963",1],
+["eproc (Res. 963)","Indisponibilidade entre 23h01 e 24h prorroga o prazo","qualquer duração","Res. 963",1],
+["eproc (Res. 963)","Indisponibilidade em outro horário prorroga se","superior a 60 minutos","Res. 963",1],
+// ---------- LC 1.111 ----------
+["LC 1.111 (carreira)","Estágio probatório","36 meses","Art. 11",1],
+["LC 1.111 (carreira)","Recurso de progressão/promoção ao Comitê de RH","30 dias corridos","Art. 18 e 26",1],
+["LC 1.111 (carreira)","Jornada do escrevente","40 horas semanais","Art. 4º",0],
+["LC 1.111 (carreira)","Adicional de Qualificação: especialização mínima","360 horas","Art. 37-A",1],
+// ---------- REGIMENTO INTERNO ----------
+["Regimento Interno TJSP","Mandato do Ouvidor e substituto","2 anos","Art. 29",0],
+["Regimento Interno TJSP","Ouvidor: vedado exercer por mais de","4 anos seguidos","Art. 29",0],
+["Regimento Interno TJSP","Edital de inscrição para Ouvidor","10 dias","Art. 29",0],
+// ---------- CONSTITUCIONAL ----------
+["Constitucional","Aposentadoria compulsória","70 ou 75 anos (LC)","CF 40 §1º II",1],
+["Constitucional","Estágio probatório para estabilidade","3 anos","CF 41",1],
+["Constitucional","Mandado de segurança (Lei 12.016)","120 dias","Lei 12.016 23",1],
+["Constitucional","Prazo de validade do concurso","até 2 anos + 1 prorrogação igual","CF 37 III",1],
+["Constitucional","Creche e pré-escola gratuitas","até 5 anos","CF 7º XXV",0],
+// ---------- PENAL ----------
+["Direito Penal","Peculato culposo: reparação extingue a punibilidade se","antes da sentença irrecorrível","CP 312 §3º",1],
+["Direito Penal","Concussão","reclusão 2 a 12 anos","CP 316",1],
+["Direito Penal","Corrupção passiva / ativa","reclusão 2 a 12 anos","CP 317 e 333",1],
+["Direito Penal","Prevaricação","detenção 3 meses a 1 ano, e multa","CP 319",1],
+["Direito Penal","Violação de sigilo funcional (com dano)","reclusão 2 a 6 anos","CP 325 §2º",0],
+["Direito Penal","Falso testemunho","reclusão 2 a 4 anos","CP 342",0],
+["Direito Penal","Inserção de dados falsos em sistema","reclusão 2 a 12 anos","CP 313-A",1],
+];
+
+const mats = ["Todas", ...new Set(P.map(p => p[0]))];
+let atual = "Todas";
+const chips = document.getElementById("chips"), lista = document.getElementById("lista");
+const busca = document.getElementById("busca"), so = document.getElementById("so");
+mats.forEach(m => {
+  const b = document.createElement("button");
+  b.className = "chip" + (m === atual ? " on" : ""); b.textContent = m;
+  b.onclick = () => { atual = m; [...chips.children].forEach(c => c.classList.toggle("on", c === b)); render(); };
+  chips.appendChild(b);
+});
+const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function render() {
+  const q = norm(busca.value.trim());
+  const f = P.filter(p => (atual === "Todas" || p[0] === atual) && (!so.checked || p[4]) &&
+    (!q || norm(p.join(" ")).includes(q)));
+  if (!f.length) { lista.innerHTML = '<p class="vazio">Nenhum prazo encontrado.</p>'; return; }
+  const grupos = {};
+  f.forEach(p => (grupos[p[0]] = grupos[p[0]] || []).push(p));
+  lista.innerHTML = Object.entries(grupos).map(([m, ps]) =>
+    `<div class="bloco"><h2>${esc(m)} <small style="color:var(--muted);font-weight:500">(${ps.length})</small></h2>
+     <table><thead><tr><th>O quê</th><th>Prazo</th><th>Onde</th></tr></thead><tbody>` +
+    ps.map(p => `<tr><td>${p[4] ? '<span class="fogo">🔥</span> ' : ""}${esc(p[1])}</td><td class="p">${esc(p[2])}</td><td class="a">${esc(p[3])}</td></tr>`).join("") +
+    `</tbody></table></div>`).join("");
+}
+busca.oninput = render; so.onchange = render; render();
+</script>
+</body>
+</html>

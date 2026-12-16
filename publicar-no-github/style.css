@@ -163,6 +163,36 @@ select {
     margin-bottom: 30px;
 }
 
+/* Atalhos para as áreas de estudo (logo abaixo do cabeçalho) */
+.atalhos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.atalho {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(30, 40, 90, 0.08);
+    color: #2d3561;
+    font-weight: bold;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.atalho span {
+    font-size: 22px;
+}
+
+.atalho:hover {
+    background: #eef0fc;
+}
+
 .saudacao {
     color: #5869c7;
     font-size: 11px;
