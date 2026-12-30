@@ -71,7 +71,7 @@ R("q-con6", ["3 anos de efetivo exercício, sendo obrigatória a avaliação esp
   "2 anos de efetivo exercício, sendo obrigatória a avaliação especial de desempenho por comissão.",
   "3 anos da data da posse, sendo obrigatória a avaliação especial de desempenho pela chefia imediata.",
   "5 anos de efetivo exercício, sendo obrigatória a avaliação especial de desempenho por comissão."]);
-R("q-con8", ["um cargo de professor com outro técnico ou científico.",
+R("q-con8", ["um cargo de professor com outro de qualquer natureza.",
   "dois cargos técnicos ou científicos, de qualquer natureza.",
   "um cargo técnico com outro administrativo de nível médio.",
   "três cargos de professor, se houver compatibilidade.",

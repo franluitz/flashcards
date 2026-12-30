@@ -207,9 +207,9 @@ Q(C, "q11-con-33", A("art. 37, VI e VII"),
 
 Q(C, "q11-con-34", A("art. 37, XVI"),
   "É permitida a acumulação remunerada de cargos públicos, havendo compatibilidade de horários, no caso de",
-  ["dois cargos técnicos.", "um cargo de professor com outro técnico ou científico.", "dois cargos administrativos quaisquer.", "três cargos de professor.", "um cargo de escrevente e outro de oficial de justiça."],
-  1, "Exceções: 2 de professor; professor + técnico/científico; 2 de saúde com profissão regulamentada. (TJ-SP.)",
-  "XVI - é vedada a acumulação remunerada de cargos públicos, exceto, quando houver compatibilidade de horários, observado em qualquer caso o disposto no inciso XI: a) a de dois cargos de professor; b) a de um cargo de professor com outro técnico ou científico; c) a de dois cargos ou empregos privativos de profissionais de saúde, com profissões regulamentadas;");
+  ["dois cargos técnicos.", "um cargo de professor com outro de qualquer natureza.", "dois cargos administrativos quaisquer.", "três cargos de professor.", "um cargo de escrevente e outro de oficial de justiça."],
+  1, "Exceções: 2 de professor; professor + cargo de QUALQUER natureza (EC 138/2025; antes, só técnico ou científico); 2 de saúde com profissão regulamentada. (TJ-SP.)",
+  "XVI - é vedada a acumulação remunerada de cargos públicos, exceto, quando houver compatibilidade de horários, observado em qualquer caso o disposto no inciso XI: a) a de dois cargos de professor; b) a de um cargo de professor com outro de qualquer natureza; c) a de dois cargos ou empregos privativos de profissionais de saúde, com profissões regulamentadas;");
 
 Q(C, "q11-con-35", A("art. 37, § 4º"),
   "Os atos de improbidade administrativa importarão, na forma e gradação previstas em lei,",

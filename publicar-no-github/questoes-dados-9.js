@@ -56,10 +56,10 @@ Q(P, "q9-ppe-8", A("art. 263"),
   "Art. 263. Se o acusado não o tiver, ser-lhe-á nomeado defensor pelo juiz, ressalvado o seu direito de, a todo tempo, nomear outro de sua confiança, ou a si mesmo defender-se, caso tenha habilitação. Parágrafo único. O acusado, que não for pobre, será obrigado a pagar os honorários do defensor dativo, arbitrados pelo juiz.");
 
 Q(P, "q9-ppe-9", A("art. 265"),
-  "O defensor não poderá abandonar o processo senão por motivo imperioso, comunicado previamente ao juiz, sob pena de multa de",
-  ["1 a 10 salários mínimos.", "10 a 100 salários mínimos.", "5 a 50 salários mínimos.", "100 salários mínimos fixos.", "metade dos honorários."],
-  1, "Multa de 10 a 100 salários mínimos.",
-  "Art. 265. O defensor não poderá abandonar o processo senão por motivo imperioso, comunicado previamente o juiz, sob pena de multa de 10 (dez) a 100 (cem) salários mínimos, sem prejuízo das demais sanções cabíveis.", false);
+  "O advogado de um réu abandonou o processo sem motivo justo e sem avisar o juiz. Segundo a redação ATUAL do Código de Processo Penal, ele",
+  ["pagará multa de 10 a 100 salários mínimos, aplicada pelo juiz do processo.", "responderá por infração disciplinar perante o órgão correicional competente.", "pagará multa de 1 a 10 salários mínimos, aplicada pelo juiz do processo.", "responderá por crime de desobediência, além de pagar os honorários do dativo.", "ficará impedido de atuar no processo, sem nenhuma outra consequência legal."],
+  1, "ATUALIZAÇÃO: a Lei 14.752/2023 acabou com a multa de 10 a 100 salários mínimos. Hoje o abandono sem justo motivo é infração DISCIPLINAR, apurada pelo órgão correicional (a OAB). PDFs antigos ainda trazem a multa.",
+  "Em resumo, o art. 265 (redação da Lei nº 14.752/2023) diz que o defensor não pode abandonar o processo sem justo motivo, previamente comunicado ao juiz, sob pena de responder por infração disciplinar perante o órgão correicional competente.", false);
 
 Q(P, "q9-ppe-10", A("art. 268"),
   "Em todos os termos da ação pública, poderá intervir, como assistente do Ministério Público,",

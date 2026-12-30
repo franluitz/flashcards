@@ -521,11 +521,11 @@ CARTOES.push(
   lei: "Art. 647-A. No âmbito de sua competência jurisdicional, qualquer autoridade judicial poderá expedir de ofício ordem de habeas corpus, individual ou coletivo (...). Parágrafo único. A ordem de habeas corpus poderá ser concedida de ofício pelo juiz ou pelo tribunal em processo de competência originária ou recursal, ainda que não conhecidos a ação ou o recurso (...). Art. 649. O juiz ou o tribunal, dentro dos limites da sua jurisdição, fará passar imediatamente a ordem impetrada, nos casos em que tenha cabimento, seja qual for a autoridade coatora.",
   exp: "Correto. Cobrado em 2024." },
 
-{ id: "cpp664", d: "Direito Processual Penal", ref: "CPP, art. 664, parágrafo único",
-  af: "No julgamento de habeas corpus, havendo empate e já tendo o presidente votado, prevalece a decisão desfavorável ao paciente.",
-  c: false,
-  lei: "Art. 664. Recebidas as informações, ou dispensadas, o habeas corpus será julgado na primeira sessão, podendo, entretanto, adiar-se o julgamento para a sessão seguinte. Parágrafo único. A decisão será tomada por maioria de votos. Havendo empate, se o presidente não tiver tomado parte na votação, proferirá voto de desempate; no caso contrário, prevalecerá a decisão mais favorável ao paciente.",
-  exp: "Se o presidente já votou, o empate favorece o PACIENTE." },
+{ id: "cpp664", d: "Direito Processual Penal", ref: "CPP, art. 615, § 1º",
+  af: "No julgamento de habeas corpus, havendo empate, prevalece a decisão mais favorável ao paciente.",
+  c: true,
+  lei: "Regra do art. 615, § 1º, do CPP (redação da Lei nº 14.836/2024), em resumo: em todos os julgamentos em matéria penal ou processual penal em órgãos colegiados, havendo empate, prevalece a decisão mais favorável ao indivíduo imputado.",
+  exp: "ATUALIZAÇÃO: não se espera mais o voto de desempate do presidente. EMPATOU, favorece o RÉU ou PACIENTE. O antigo parágrafo único do art. 664 foi substituído pela Lei 15.605/2026." },
 
 { id: "jec64", d: "Direito Processual Penal", ref: "Lei 9.099/95, arts. 64 e 72",
   af: "No Juizado Especial Criminal, os atos processuais podem realizar-se em horário noturno e em qualquer dia da semana, conforme as normas de organização judiciária.",

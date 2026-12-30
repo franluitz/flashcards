@@ -21,7 +21,10 @@
     let tema = TODOS;
     let sessao = null;
     const MATERIAS = ["Todas as matérias", ...new Set(QUESTOES.map(q => q.d))];
-    const daMateria = m => m === "Todas as matérias" ? QUESTOES : QUESTOES.filter(q => q.d === m);
+    let basicas = false;
+    try { basicas = localStorage.getItem("studyplan-questoes-basicas") === "1"; } catch (e) {}
+    const ativas = () => basicas ? QUESTOES : QUESTOES.filter(q => !q.basica);
+    const daMateria = m => ativas().filter(q => m === "Todas as matérias" || q.d === m);
     // temas da matéria escolhida, na ordem da lei / do conteúdo (q.tema vem de questoes-temas.js)
     function temasDe(m) {
         const mapa = new Map();
@@ -50,11 +53,11 @@
     // ---------------- TELA INICIAL DAS QUESTÕES ----------------
     function inicio() {
         tela.innerHTML = "";
-        const resp = QUESTOES.filter(q => prog[q.id]);
+        const resp = ativas().filter(q => prog[q.id]);
         const ac = resp.reduce((s, q) => s + prog[q.id].a, 0);
         const tot = resp.reduce((s, q) => s + prog[q.id].a + prog[q.id].e, 0);
         const resumo = el("div", "resumo-geral");
-        [[`${resp.length}/${QUESTOES.length}`, "questões feitas"],
+        [[`${resp.length}/${ativas().length}`, "questões feitas"],
          [tot ? Math.round(ac / tot * 100) + "%" : "–", "de acerto"],
          [QUESTOES.filter(q => prog[q.id] && prog[q.id].ult === false).length, "para refazer"]]
             .forEach(([n, t]) => { const d = el("div"); d.append(el("strong", "", n), el("span", "", t)); resumo.appendChild(d); });
@@ -104,16 +107,40 @@
         tela.appendChild(tamanhos);
 
         tela.appendChild(el("h2", "titulo-secao", `${passo}. Comece`));
+        const nBasicas = QUESTOES.filter(q => q.basica).length;
+        const bBas = el("button", "chip" + (basicas ? " ativa" : ""), basicas ? "🌱 Básicas incluídas (toque para esconder)" : `🌱 Incluir as básicas (${nBasicas})`);
+        bBas.type = "button";
+        bBas.title = "Questões curtas e diretas, para aquecer";
+        bBas.addEventListener("click", () => {
+            basicas = !basicas;
+            try { localStorage.setItem("studyplan-questoes-basicas", basicas ? "1" : "0"); } catch (e) {}
+            inicio();
+        });
+        const linhaBas = el("div", "chips chips-quebra");
+        linhaBas.appendChild(bBas);
+        tela.appendChild(linhaBas);
+
         const base = daSelecao();
         const qtd = TAM > 0 ? Math.min(TAM, base.length) : base.length;
         const b1 = el("button", "botao grande", `▶ Fazer ${qtd} questões`);
         b1.type = "button";
         b1.addEventListener("click", () => {
-            // prioriza as que errei e as que nunca fiz
-            const peso = q => !prog[q.id] ? 1 : prog[q.id].ult === false ? 0 : 2 + Math.random();
+            // prioriza as que errei, depois os casos novos e as que nunca fiz
+            const peso = q => !prog[q.id] ? (q.hist ? 0.5 : 1) : prog[q.id].ult === false ? 0 : 2 + Math.random();
             iniciar(cortar(embaralhar(base).sort((a, b) => peso(a) - peso(b))));
         });
         tela.appendChild(b1);
+        const casos = base.filter(q => q.hist);
+        if (casos.length) {
+            const qtdCasos = TAM > 0 ? Math.min(TAM, casos.length) : casos.length;
+            const b5 = el("button", "botao secundario grande", `📖 Casos no estilo da prova atual (${qtdCasos} de ${casos.length})`);
+            b5.type = "button";
+            b5.addEventListener("click", () => {
+                const peso = q => !prog[q.id] ? 1 : prog[q.id].ult === false ? 0 : 2 + Math.random();
+                iniciar(cortar(embaralhar(casos).sort((a, b) => peso(a) - peso(b))));
+            });
+            tela.appendChild(b5);
+        }
         const doTJ = base.filter(q => q.tj);
         if (doTJ.length) {
             const qtdTJ = TAM > 0 ? Math.min(TAM, doTJ.length) : doTJ.length;
@@ -181,6 +208,7 @@
         card.appendChild(el("span", "etiqueta", `${ICONE(q.d)} ${q.d}`));
         if (q.tema) card.appendChild(el("span", "etiqueta q-tema", `🏷️ ${q.tema}`));
         if (q.tj) card.appendChild(el("span", "etiqueta q-tj", "⭐ Já caiu no TJ-SP"));
+        if (q.hist) card.appendChild(el("span", "etiqueta q-tema", "📖 Estilo da prova atual"));
         if (q.dificil) card.appendChild(el("span", "etiqueta q-dificil", "🔥 Nível difícil"));
         if (q.texto) {
             // texto-base das questões de interpretação (conteúdo fixo, escrito no próprio app)

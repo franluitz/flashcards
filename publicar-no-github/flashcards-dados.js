@@ -301,10 +301,10 @@ const CARTOES = [
   exp: "Correto. E o acusado pode, a todo tempo, nomear outro defensor de sua confiança." },
 
 { id: "cpp265", d: "Direito Processual Penal", ref: "CPP, art. 265",
-  af: "O defensor que abandonar o processo sem motivo imperioso comunicado previamente ao juiz fica sujeito a multa de 10 a 100 salários mínimos.",
+  af: "O defensor que abandonar o processo sem justo motivo, previamente comunicado ao juiz, responde por infração disciplinar perante o órgão correicional competente.",
   c: true,
-  lei: "Art. 265. O defensor não poderá abandonar o processo senão por motivo imperioso, comunicado previamente o juiz, sob pena de multa de 10 (dez) a 100 (cem) salários mínimos, sem prejuízo das demais sanções cabíveis.",
-  exp: "Correto. Multa de 10 a 100 salários mínimos." },
+  lei: "Em resumo, o art. 265 (redação da Lei nº 14.752/2023) veda ao defensor abandonar o processo sem justo motivo, previamente comunicado ao juiz, sob pena de responder por infração disciplinar perante o órgão correicional competente.",
+  exp: "ATUALIZAÇÃO: acabou a multa de 10 a 100 salários mínimos. Hoje é infração DISCIPLINAR (OAB)." },
 
 { id: "cpp266", d: "Direito Processual Penal", ref: "CPP, art. 266",
   af: "A constituição de defensor sempre depende de instrumento de mandato (procuração).",
@@ -984,10 +984,10 @@ const CARTOES = [
   exp: "Funções de confiança: EXCLUSIVAMENTE por servidores de cargo EFETIVO. Os cargos em comissão é que podem ter pessoas de fora (respeitado o percentual mínimo de servidores de carreira)." },
 
 { id: "cf37c", d: "Direito Constitucional", ref: "CF/88, art. 37, XVI",
-  af: "É permitida a acumulação remunerada de dois cargos de professor, ou de um cargo de professor com outro técnico ou científico, havendo compatibilidade de horários.",
+  af: "É permitida a acumulação remunerada de dois cargos de professor, ou de um cargo de professor com outro de qualquer natureza, havendo compatibilidade de horários.",
   c: true,
-  lei: "XVI - é vedada a acumulação remunerada de cargos públicos, exceto, quando houver compatibilidade de horários, observado em qualquer caso o disposto no inciso XI: a) a de dois cargos de professor; b) a de um cargo de professor com outro técnico ou científico; c) a de dois cargos ou empregos privativos de profissionais de saúde, com profissões regulamentadas;",
-  exp: "Correto. Sempre exige compatibilidade de horários e respeito ao teto." },
+  lei: "XVI - é vedada a acumulação remunerada de cargos públicos, exceto, quando houver compatibilidade de horários, observado em qualquer caso o disposto no inciso XI: a) a de dois cargos de professor; b) a de um cargo de professor com outro de qualquer natureza; c) a de dois cargos ou empregos privativos de profissionais de saúde, com profissões regulamentadas;",
+  exp: "Correto. A EC 138/2025 trocou 'técnico ou científico' por 'qualquer natureza'. Sempre exige compatibilidade de horários e respeito ao teto." },
 
 { id: "cf37d", d: "Direito Constitucional", ref: "CF/88, art. 37, § 6º",
   af: "As pessoas jurídicas de direito público e as de direito privado prestadoras de serviços públicos responderão pelos danos que seus agentes causarem a terceiros, assegurado o direito de regresso contra o responsável nos casos de dolo ou culpa.",

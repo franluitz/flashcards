@@ -17,7 +17,7 @@
         "Direito Processual Civil": [[15, "Normas fundamentais"], [143, "Partes, gratuidade e advogados"], [148, "Impedimento e suspeição"], [187, "Auxiliares da justiça, MP, Defensoria e Advocacia Pública"], [216, "Atos processuais: forma, tempo e lugar"], [235, "Prazos"], [275, "Citação e intimações"], [311, "Tutela provisória"], [332, "Petição inicial"], [346, "Audiência de conciliação, contestação e revelia"], [484, "Saneamento, instrução e provas"], [993, "Sentença e cumprimento"], [1e9, "Recursos"]],
         "Direito Constitucional": [[5, "Direitos individuais (art. 5º)"], [11, "Direitos sociais"], [13, "Nacionalidade"], [38, "Administração Pública"], [41, "Servidores públicos"], [1e9, "Poder Judiciário"]],
         "Direito Administrativo": [[8, "Improbidade – disposições gerais"], [11, "Atos de improbidade (arts. 9º a 11)"], [13, "Sanções e declaração de bens"], [22, "Procedimento e ação"], [1e9, "Prescrição"]],
-        "Estatuto dos Servidores SP": [[10, "Disposições preliminares"], [22, "Provimento e nomeação"], [45, "Substituição, reintegração, readaptação e remoção"], [75, "Posse e exercício"], [86, "Tempo de serviço e vacância"], [170, "Direitos e vantagens"], [240, "Acumulações e direito de petição"], [244, "Deveres e proibições"], [250, "Responsabilidades"], [263, "Penalidades e prescrição"], [267, "Providências preliminares e TAC"], [273, "Sindicância"], [307, "Processo administrativo"], [1e9, "Inassiduidade, recursos e revisão"]],
+        "Estatuto dos Servidores SP": [[10, "Disposições preliminares"], [22, "Provimento e nomeação"], [45, "Substituição, reintegração, readaptação e remoção"], [75, "Posse e exercício"], [86, "Tempo de serviço e vacância"], [170, "Direitos e vantagens"], [238, "Acumulação, férias e licenças"], [240, "Direito de petição"], [244, "Deveres e proibições"], [250, "Responsabilidades"], [263, "Penalidades e prescrição"], [267, "Providências preliminares e TAC"], [273, "Sindicância"], [307, "Processo administrativo"], [1e9, "Inassiduidade, recursos e revisão"]],
         "Res. 850/2021 – Teletrabalho": [[6, "Regime de teletrabalho"], [22, "Teletrabalho de servidores"], [27, "Teletrabalho de magistrados"], [37, "PcD, necessidades especiais e doença grave"], [1e9, "Disposições finais"]],
         "Res. 963/2025 – eproc": [[8, "Disposições gerais e governança"], [14, "Implantação"], [18, "Usuários"], [21, "Acesso e indisponibilidade"], [23, "Integrações"], [29, "Prática de atos processuais"], [32, "Consulta e sigilo"], [36, "Processos em 2º grau"], [1e9, "Uso inadequado e disposições finais"]],
         "LC 1.111/2010 – Carreiras TJSP": [[7, "Quadro, vencimentos e vantagens"], [11, "Ingresso e estágio probatório"], [31, "Desenvolvimento na carreira"], [37, "Comitê de RH e gratificações"], [1e9, "Disposições gerais e finais"]],
@@ -48,7 +48,7 @@
         ],
         "Raciocínio Lógico": [
             [/negação|equivalên|contrapositiva|disjunção e condicional|necessária|quantificador|pares/i, "Negação e equivalência"],
-            [/dedução|encadeamento|silogismo|valor lógico/i, "Dedução e valor lógico"],
+            [/dedução|encadeamento|silogismo|valor lógico|diagrama|argumenta|condicional falsa/i, "Dedução e valor lógico"],
             [/verdade|mentira/i, "Verdades e mentiras"],
             [/sequência/i, "Sequências"],
             [/posicionamento|mesa/i, "Posicionamento e mesa circular"],

@@ -457,8 +457,8 @@ window.LEITURAS.push({
     ], ""),
     A("664", "Julgamento do HC no tribunal", [
       ["caput", "Recebidas as informações, ou dispensadas, o habeas corpus será julgado ==na primeira sessão==, podendo, entretanto, adiar-se o julgamento para a sessão seguinte."],
-      ["Parágrafo único", "A decisão será tomada por maioria de votos. ==Havendo empate==, se o presidente não tiver tomado parte na votação, ==proferirá voto de desempate==; no caso contrário, ==prevalecerá a decisão mais favorável ao paciente==.", "2024"]
-    ], "")
+      ["Atualização", "O antigo parágrafo único foi substituído pelos §§ 1º a 3º (Lei nº 15.605/2026). Em resumo: o impetrante que pedir na petição será avisado da data do julgamento e poderá fazer ==sustentação oral==."]
+    ], "Empate: vale a regra do art. 615, § 1º: prevalece a decisão mais favorável ao paciente.")
   ]},
 
   { titulo: "Lei 9.099/95 – Juizados Especiais Criminais",

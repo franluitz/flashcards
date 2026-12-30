@@ -467,10 +467,10 @@ CARTOES.push(
   exp: "Correto." },
 
 { id: "m-cf7xiii", d: "Direito Constitucional", ref: "CF/88, art. 7º, XIII, XIV e XVI",
-  af: "A duração normal do trabalho não pode ser superior a 8 horas diárias e 44 semanais, e a hora extra deve ser remunerada com, no mínimo, 50% a mais.",
+  af: "A duração normal do trabalho não pode ser superior a 8 horas diárias e 40 semanais, e a hora extra deve ser remunerada com, no mínimo, 50% a mais.",
   c: true,
-  lei: "XIII - duração do trabalho normal não superior a oito horas diárias e quarenta e quatro semanais, facultada a compensação de horários e a redução da jornada, mediante acordo ou convenção coletiva de trabalho; XIV - jornada de seis horas para o trabalho realizado em turnos ininterruptos de revezamento, salvo negociação coletiva; (...) XVI - remuneração do serviço extraordinário superior, no mínimo, em cinquenta por cento à do normal;",
-  exp: "Correto. Turnos ininterruptos de revezamento: 6 horas." },
+  lei: "XIII - duração do trabalho normal não superior a 8 (oito) horas diárias e 40 (quarenta) horas semanais, facultada a compensação de horários e a redução da jornada, mediante acordo ou convenção coletiva (...); XIV - jornada de seis horas para o trabalho realizado em turnos ininterruptos de revezamento, salvo negociação coletiva; (...) XVI - remuneração do serviço extraordinário superior, no mínimo, em cinquenta por cento à do normal;",
+  exp: "ATUALIZAÇÃO: a EC 141/2026 baixou de 44 para 40 horas (transição: 42 h e, um ano depois, 40 h). Turnos ininterruptos: 6 horas." },
 
 { id: "m-cf8", d: "Direito Constitucional", ref: "CF/88, art. 8º, I e V",
   af: "A lei pode exigir autorização do Estado para a fundação de sindicato, e o trabalhador é obrigado a filiar-se ao sindicato de sua categoria.",
